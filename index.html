@@ -239,7 +239,6 @@
       border: 1px solid var(--ok-border);
     }
 
-    /* Colonnes par maison dans Mes séjours */
     .my-stays-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -303,7 +302,6 @@
     .meal-cell:hover { background: var(--turquoise-soft); }
     .hidden { display: none !important; }
 
-    /* Zones des chambres */
     .zone-row {
       border: 1px solid var(--border);
       border-left-width: 5px;
@@ -327,7 +325,6 @@
     }
     .room-pill:hover { border-color: var(--turquoise); }
 
-    /* Calendrier Planning avec bande continue sur tous les jours et nom complet */
     .planning-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
@@ -455,7 +452,6 @@
       background: rgba(255, 255, 255, 0.25);
     }
 
-    /* Pop-up blanc à côté du jour cliqué */
     .day-popover {
       position: fixed;
       z-index: 60;
@@ -524,7 +520,6 @@
       font-size: 0.84rem;
     }
 
-    /* Modale récapitulatif séjour au clic sur le prénom */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -546,7 +541,6 @@
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
     }
 
-    /* Pop-up d'erreur rouge centré */
     .error-popup-backdrop {
       position: fixed;
       inset: 0;
@@ -784,6 +778,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_NbGyr5mp4Vj2lhWKCnHgEw_hrFaDpY8";
 
     const STORAGE_TAB_KEY = "on_est_complet_active_tab";
+    const PARIS_TZ = "Europe/Paris";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
@@ -873,6 +868,50 @@
       if (input && typeof input.showPicker === "function") {
         try { input.showPicker(); } catch (_e) {}
       }
+    }
+
+    // Conversion d'une date calendaire YYYY-MM-DD en chaîne ISO dans le fuseau Europe/Paris (ancre midi UTC pour éviter tout changement de jour)
+    function formatIsoInParis(dateObj) {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: PARIS_TZ,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(dateObj);
+      const y = parts.find(p => p.type === "year")?.value;
+      const m = parts.find(p => p.type === "month")?.value;
+      const d = parts.find(p => p.type === "day")?.value;
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftIsoDateDays(isoDate, deltaDays) {
+      if (!isoDate) return isoDate;
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const anchor = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      anchor.setUTCDate(anchor.getUTCDate() + deltaDays);
+      return formatIsoInParis(anchor);
+    }
+
+    function getParisTodayIso() {
+      return formatIsoInParis(new Date());
+    }
+
+    // Corrige les dates de repas d'un séjour déjà enregistré si elles étaient décalées de -1 jour (ancien bug UTC)
+    function normalizeStayMealsForParis(stay) {
+      const meals = stay.stay_meals || [];
+      if (!meals.length || !stay.start_date || !stay.end_date) return meals;
+
+      const stayDates = new Set(getDatesBetween(stay.start_date, stay.end_date));
+      const inRangeCount = meals.filter(m => stayDates.has(m.meal_date)).length;
+      const shiftedPlusOneCount = meals.filter(m => stayDates.has(shiftIsoDateDays(m.meal_date, 1))).length;
+
+      if (inRangeCount === 0 && shiftedPlusOneCount > 0) {
+        return meals.map(m => ({
+          ...m,
+          meal_date: shiftIsoDateDays(m.meal_date, 1)
+        }));
+      }
+      return meals;
     }
 
     function togglePasswordVisibility() {
@@ -1121,11 +1160,13 @@
     function getDatesBetween(startStr, endStr) {
       if (!startStr || !endStr || endStr < startStr) return [];
       const dates = [];
-      const cur = new Date(startStr + "T00:00:00");
-      const end = new Date(endStr + "T00:00:00");
+      const [sy, sm, sd] = startStr.split("-").map(Number);
+      const [ey, em, ed] = endStr.split("-").map(Number);
+      const cur = new Date(Date.UTC(sy, sm - 1, sd, 12, 0, 0));
+      const end = new Date(Date.UTC(ey, em - 1, ed, 12, 0, 0));
       while (cur <= end && dates.length < 62) {
-        dates.push(cur.toISOString().slice(0, 10));
-        cur.setDate(cur.getDate() + 1);
+        dates.push(formatIsoInParis(cur));
+        cur.setUTCDate(cur.getUTCDate() + 1);
       }
       return dates;
     }
@@ -1190,9 +1231,9 @@
     function formatDayLabelShort(isoDate) {
       if (!isoDate) return "";
       const [y, m, d] = isoDate.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      const weekday = dt.toLocaleDateString("fr-FR", { weekday: "long" });
-      const monthShort = dt.toLocaleDateString("fr-FR", { month: "short" });
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const weekday = dt.toLocaleDateString("fr-FR", { weekday: "long", timeZone: PARIS_TZ });
+      const monthShort = dt.toLocaleDateString("fr-FR", { month: "short", timeZone: PARIS_TZ });
       return `${weekday} ${d} ${monthShort}`;
     }
 
@@ -1356,7 +1397,10 @@
         .order("start_date", { ascending: true });
 
       if (error) return showMsg(error.message, true);
-      allStays = data || [];
+      allStays = (data || []).map(stay => ({
+        ...stay,
+        stay_meals: normalizeStayMealsForParis(stay)
+      }));
       const selectedHouseId = document.getElementById("house-select").value;
       houseStays = allStays.filter(s => s.house_id === selectedHouseId);
       renderMyStays();
@@ -1547,18 +1591,18 @@
 
     function renderPlanning() {
       const grid = document.getElementById("planning-grid");
-      const now = new Date();
-      const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayIso = getParisTodayIso();
+      const [ty, tm] = todayIso.split("-").map(Number);
       const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
       const htmlMonths = [];
 
       for (let i = 0; i < planningMonthsCount; i++) {
-        const d = new Date(now.getFullYear(), now.getMonth() + planningMonthOffset + i, 1);
-        const year = d.getFullYear();
-        const month = d.getMonth();
-        const monthLabel = d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-        const firstWeekday = (d.getDay() + 6) % 7;
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const d = new Date(Date.UTC(ty, tm - 1 + planningMonthOffset + i, 1, 12, 0, 0));
+        const year = d.getUTCFullYear();
+        const month = d.getUTCMonth();
+        const monthLabel = d.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: PARIS_TZ });
+        const firstWeekday = (d.getUTCDay() + 6) % 7;
+        const daysInMonth = new Date(Date.UTC(year, month + 1, 0, 12, 0, 0)).getUTCDate();
 
         const weeks = [];
         let currentWeek = new Array(7).fill(null);
