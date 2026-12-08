@@ -3,1724 +3,1171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>On est complet ! — Présences & Séjours</title>
+  <title>On est complet !</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Just+Another+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Just+Another+Hand&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-canvas: #14121d;
-      --bg-surface: #252138;
-      --bg-elevated: #312b49;
-      --bg-subtle: #1e1a2e;
-      --text-main: #f5f2fd;
-      --text-violet: #cfc4fc;
-      --text-violet-strong: #ede9fe;
-      --text-muted: #aba3c7;
-      --turquoise: #14b8a6;
-      --turquoise-deep: #0d9488;
-      --turquoise-soft: rgba(20, 184, 166, 0.16);
-      --violet-accent: #7c3aed;
-      --violet-soft: rgba(124, 58, 237, 0.18);
+      --bg-page: #181425;
+      --bg-surface: #221d33;
+      --bg-elevated: #2c2642;
+      --bg-subtle: #1d182c;
       --border: #423a61;
-      --danger: #e11d48;
-      --danger-soft: rgba(225, 29, 72, 0.18);
-      --ok-bg: #13332f;
-      --ok-border: #14b8a6;
-      --ok-text: #5eead4;
-      --font-brand: "Just Another Hand", cursive;
-      --font-display: "Space Grotesk", system-ui, sans-serif;
-      --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+      --border-strong: #5b5085;
+      --text-main: #f5f3ff;
+      --text-muted: #b8b0d4;
+      --text-violet: #d8b4fe;
+      --text-violet-strong: #f3e8ff;
+      --turquoise: #2dd4bf;
+      --turquoise-dark: #0f766e;
+      --turquoise-soft: rgba(45, 212, 191, 0.14);
+      --violet-accent: #a855f7;
+      --violet-soft: rgba(168, 85, 247, 0.18);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.15);
+      --font-display: 'Pacifico', cursive;
+      --font-hand: 'Just Another Hand', cursive;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     body {
+      font-family: var(--font-sans);
       margin: 0;
-      font-family: var(--font-body);
+      padding: 0;
       background:
-        radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 8%, rgba(20, 184, 166, 0.11), transparent 40%),
-        var(--bg-canvas);
+        radial-gradient(circle at top left, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at top right, rgba(45, 212, 191, 0.13), transparent 38%),
+        var(--bg-page);
       color: var(--text-main);
-      line-height: 1.5;
       min-height: 100vh;
-      user-select: none;
-      -webkit-user-select: none;
-      caret-color: transparent;
     }
-
-    input, select, textarea {
-      user-select: text;
-      -webkit-user-select: text;
-      caret-color: var(--turquoise);
-    }
-
-    h2, h3, .month-title {
-      font-family: var(--font-display);
-      letter-spacing: -0.015em;
-    }
-
-    header {
-      background: rgba(37, 33, 56, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-logo {
-      width: 62px;
-      height: 48px;
-      flex-shrink: 0;
-      color: #6d28d9;
-    }
-
-    header h1 {
-      margin: 0;
-      font-family: var(--font-brand);
-      font-weight: 400;
-      font-size: 2.15rem;
-      line-height: 1.05;
-      letter-spacing: 0.02em;
-      color: var(--text-violet-strong);
-    }
-
     .container {
       max-width: 1180px;
-      margin: 22px auto 48px;
-      padding: 0 16px;
+      margin: 0 auto;
+      padding: 20px;
     }
-
+    h1, h2, h3 { margin-top: 0; }
+    .app-main-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      color: var(--text-violet-strong);
+      text-shadow: 0 2px 18px rgba(168, 85, 247, 0.35);
+      margin: 0;
+    }
+    .app-subtitle {
+      font-family: var(--font-hand);
+      font-size: 1.55rem;
+      letter-spacing: 0.03em;
+      color: var(--turquoise);
+      margin: 2px 0 0 0;
+      line-height: 1.05;
+    }
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .card.tint-turquoise {
-      border-top: 3px solid var(--turquoise);
-      background: linear-gradient(180deg, rgba(20, 184, 166, 0.07) 0%, var(--bg-surface) 95px);
-    }
-
-    .card.tint-violet {
-      border-top: 3px solid var(--violet-accent);
-      background: linear-gradient(180deg, rgba(124, 58, 237, 0.09) 0%, var(--bg-surface) 95px);
-    }
-
-    h2 {
-      margin: 0 0 12px;
-      font-size: 1.08rem;
-      color: var(--text-violet-strong);
-    }
-
-    h3 {
-      margin: 16px 0 8px;
-      font-size: 0.94rem;
-      color: var(--text-violet);
-    }
-
-    .row { display: flex; flex-wrap: wrap; gap: 12px; }
-    .col { flex: 1 1 220px; }
-
-    label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-violet);
-      margin-bottom: 5px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
+      padding: 14px 18px;
+      background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font: inherit;
+      border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .user-badge {
+      background: var(--turquoise-soft);
+      color: var(--turquoise);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .house-switch {
+      display: inline-flex;
       background: var(--bg-subtle);
-      color: var(--text-main);
-      transition: border-color 0.15s, box-shadow 0.15s;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
     }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--turquoise);
-      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
-    }
-
-    input[type="date"] { cursor: pointer; }
-    input[type="checkbox"] { width: auto; margin-right: 6px; cursor: pointer; accent-color: var(--turquoise); }
-
-    button {
-      background: linear-gradient(135deg, var(--turquoise-deep), var(--turquoise));
-      color: #071917;
+    .house-btn {
+      background: transparent;
+      color: var(--text-muted);
       border: none;
-      border-radius: 8px;
-      padding: 9px 15px;
-      font: inherit;
+      padding: 8px 14px;
+      border-radius: 9px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, filter 0.15s;
     }
-
-    button:hover { filter: brightness(1.06); }
-    button:active { transform: scale(0.99); }
-
-    button.secondary {
-      background: var(--bg-elevated);
-      color: var(--text-violet-strong);
-      border: 1px solid var(--border);
-      font-weight: 600;
+    .house-btn.active {
+      background: linear-gradient(135deg, var(--turquoise), #14b8a6);
+      color: #071b19;
     }
-
-    button.secondary:hover {
-      border-color: var(--turquoise);
-      color: var(--turquoise);
-    }
-
-    button.danger {
-      background: var(--danger-soft);
-      color: #fda4af;
-      border: 1px solid rgba(225, 29, 72, 0.5);
-    }
-
-    button.danger:hover {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    button.small { padding: 5px 10px; font-size: 0.82rem; }
-
     .tabs {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
-
+    .tab-btn {
+      background: var(--bg-surface);
+      color: var(--text-violet);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
     .tab-btn.active {
-      background: linear-gradient(135deg, var(--turquoise-deep), var(--turquoise));
-      color: #071917;
-      border-color: transparent;
-      box-shadow: 0 0 14px rgba(20, 184, 166, 0.24);
+      background: linear-gradient(135deg, #9333ea, var(--violet-accent));
+      color: #ffffff;
+      border-color: #c084fc;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
     }
-
-    .message {
-      padding: 11px 14px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-
-    .message.ok {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border: 1px solid var(--ok-border);
-    }
-
-    .my-stays-grid {
+    .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 16px;
     }
-    .house-column {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .house-column-header {
-      font-family: var(--font-display);
-      font-size: 1rem;
-      font-weight: 700;
-      margin: 0 0 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .house-column-header.fresney { color: #5eead4; }
-    .house-column-header.notre-dame { color: #c4b5fd; }
-
-    .stay-item {
-      border: 1px solid var(--border);
-      border-left-width: 4px;
-      border-radius: 9px;
-      padding: 12px 13px;
-      margin-bottom: 10px;
-      background: var(--bg-elevated);
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .stay-item.house-a { border-left-color: var(--turquoise); }
-    .stay-item.house-b { border-left-color: #9f7aea; }
-
-    .stay-item.editable { cursor: pointer; }
-    .stay-item.editable:hover {
-      border-color: var(--turquoise);
-      background: #3a3357;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-right: 6px;
-    }
-
-    .badge.account {
-      background: var(--violet-soft);
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
       color: var(--text-violet-strong);
-      border: 1px solid rgba(159, 122, 234, 0.4);
     }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
-    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
-    th { background: var(--bg-elevated); color: var(--text-violet-strong); }
-    .meal-cell { text-align: center; cursor: pointer; user-select: none; }
-    .meal-cell:hover { background: var(--turquoise-soft); }
-    .hidden { display: none !important; }
-
-    .zone-row {
-      border: 1px solid var(--border);
-      border-left-width: 5px;
-      border-radius: 9px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-    }
-    .zone-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
-    .zone-rooms { display: flex; flex-wrap: wrap; gap: 8px; }
-    .room-pill {
-      display: flex;
-      align-items: center;
-      font-weight: 500;
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 7px;
-      margin: 0;
-      cursor: pointer;
-    }
-    .room-pill:hover { border-color: var(--turquoise); }
-
-    .planning-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 16px;
-    }
-    .month-card {
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      background: var(--bg-elevated);
+      font-size: 0.95rem;
+      font-family: var(--font-sans);
+      background: var(--bg-subtle);
+      color: var(--text-main);
     }
-    .month-title {
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--turquoise);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18);
+    }
+    input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--turquoise);
+    }
+    button {
+      background: linear-gradient(135deg, var(--turquoise), #14b8a6);
+      color: #061a18;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
       font-weight: 700;
-      text-transform: capitalize;
-      margin-bottom: 8px;
-      color: var(--turquoise);
-      font-size: 0.98rem;
+      font-family: var(--font-sans);
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
-    .cal-weekdays {
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: var(--bg-elevated);
+      color: var(--text-violet-strong);
+      border: 1px solid var(--border-strong);
+    }
+    button.violet-btn {
+      background: linear-gradient(135deg, #9333ea, var(--violet-accent));
+      color: #ffffff;
+    }
+    button.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+    }
+    button.small { padding: 6px 10px; font-size: 0.82rem; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .muted { color: var(--text-muted); font-size: 0.9rem; }
+    .error { color: var(--danger); font-size: 0.9rem; margin-top: 8px; font-weight: 600; }
+    .success { color: var(--turquoise); font-size: 0.9rem; margin-top: 8px; font-weight: 600; }
+    .hidden { display: none !important; }
+    .auth-box { max-width: 440px; margin: 48px auto; }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .calendar-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      margin-bottom: 4px;
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-subtle);
     }
-    .cal-weekdays div {
+    .cal-dow {
+      background: var(--bg-elevated);
+      padding: 9px 6px;
       text-align: center;
-      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--text-violet);
-      padding-bottom: 4px;
+      font-size: 0.82rem;
+      color: var(--turquoise);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    .month-weeks {
+    .cal-day {
+      min-height: 118px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-    }
-    .week-block {
       position: relative;
-      border-radius: 7px;
-      background: var(--bg-surface);
-      border: 1px solid rgba(124, 58, 237, 0.26);
-    }
-    .week-days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-    .week-day-cell {
-      border-right: 1px solid rgba(66, 58, 97, 0.45);
-      padding: 3px 4px 26px;
-      position: relative;
-    }
-    .week-day-cell:last-child {
-      border-right: none;
-    }
-    .week-day-cell.empty {
-      background: rgba(20, 18, 29, 0.35);
-    }
-    .week-day-cell.today {
-      background: rgba(20, 184, 166, 0.13);
-    }
-    .week-day-cell.clickable {
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-    .week-day-cell.clickable:hover {
-      background: rgba(124, 58, 237, 0.14);
+    .cal-day:hover { background: #29233f; }
+    .cal-day.other-month {
+      background: var(--bg-subtle);
+      color: #7c739e;
     }
-    .week-day-cell.selected-day {
+    .cal-day.today {
+      background: #27223d;
       box-shadow: inset 0 0 0 2px var(--turquoise);
     }
-    .cal-day-num {
-      font-weight: 700;
-      color: var(--text-violet);
-      font-size: 0.72rem;
-      line-height: 1.1;
+    .cal-day.selected-day {
+      box-shadow: inset 0 0 0 2px var(--violet-accent);
+      background: #2c2447;
     }
-    .week-bars-overlay {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 20px;
+    .cal-day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-violet-strong);
+    }
+    .cal-day.other-month .cal-day-top { color: #7c739e; }
+    .cal-day-badge {
+      font-size: 0.7rem;
+      background: var(--turquoise-soft);
+      color: var(--turquoise);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-weight: 700;
+    }
+    .cal-events {
       display: flex;
       flex-direction: column;
       gap: 3px;
-      padding: 0 2px 4px;
-      z-index: 3;
-      pointer-events: none;
+      margin-top: 2px;
     }
-    .week-bar-lane {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      height: 20px;
-      align-items: center;
-    }
-    .stay-bar-segment {
-      height: 20px;
-      display: flex;
-      align-items: center;
-      padding: 0 7px;
-      font-size: 0.72rem;
+    .stay-pill {
+      border: none;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.75rem;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: visible;
-      pointer-events: auto;
+      text-align: left;
       cursor: pointer;
-      position: relative;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
-    .stay-bar-segment.start-cap {
-      border-top-left-radius: 6px;
-      border-bottom-left-radius: 6px;
-      margin-left: 1px;
+    .stay-pill.mine {
+      background: linear-gradient(135deg, var(--turquoise), #14b8a6);
+      color: #061a18;
     }
-    .stay-bar-segment.end-cap {
-      border-top-right-radius: 6px;
-      border-bottom-right-radius: 6px;
-      margin-right: 1px;
+    .stay-pill.other {
+      background: linear-gradient(135deg, #7e22ce, var(--violet-accent));
+      color: #ffffff;
     }
-    .stay-bar-name {
-      position: relative;
-      z-index: 2;
-      padding: 0 3px;
-      border-radius: 4px;
-      text-decoration: underline;
-      text-underline-offset: 2px;
+    .stay-pill.cont-left {
+      border-top-left-radius: 2px;
+      border-bottom-left-radius: 2px;
+      margin-left: -6px;
+      width: calc(100% + 6px);
     }
-    .stay-bar-name:hover {
-      background: rgba(255, 255, 255, 0.25);
+    .stay-pill.cont-right {
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+      margin-right: -6px;
+      width: calc(100% + 6px);
+    }
+    .stay-pill.cont-left.cont-right {
+      border-radius: 2px;
+      margin-left: -6px;
+      margin-right: -6px;
+      width: calc(100% + 12px);
     }
 
     .day-popover {
       position: fixed;
+      inset: 18px;
       z-index: 60;
-      width: 300px;
-      max-width: calc(100vw - 24px);
-      background: #ffffff;
-      color: #1e1633;
-      border: 2px solid #0d9488;
-      border-radius: 12px;
-      padding: 12px 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-      font-size: 0.86rem;
+      width: auto;
+      max-width: none;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      background: #252138;
+      color: var(--text-main);
+      border: 2px solid var(--turquoise);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      font-size: 0.94rem;
     }
     .day-popover-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #4c1d95;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-violet-strong);
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 1.2rem;
     }
     .day-popover-close {
-      background: #f1f5f9;
-      color: #1e1633;
-      padding: 2px 8px;
-      font-size: 0.78rem;
-      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-violet-strong);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      font-size: 0.88rem;
+      border-radius: 8px;
+    }
+    .day-recap-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      align-items: start;
     }
     .day-subcard-presence {
-      background: #faf8ff;
-      border: 1px solid #ddd6fe;
-      border-left: 4px solid #7c3aed;
-      border-radius: 8px;
-      padding: 9px 11px;
-      margin-bottom: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--violet-accent);
+      border-radius: 10px;
+      padding: 14px 16px;
     }
     .day-subcard-meals {
-      background: #f6fdfc;
-      border: 1px solid #99f6e4;
-      border-left: 4px solid #0d9488;
-      border-radius: 8px;
-      padding: 9px 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--turquoise);
+      border-radius: 10px;
+      padding: 14px 16px;
     }
     .day-subcard-title {
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.92rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      margin-bottom: 5px;
+      margin-bottom: 8px;
     }
-    .day-subcard-presence .day-subcard-title { color: #5b21b6; }
-    .day-subcard-meals .day-subcard-title { color: #0f766e; }
-    .day-popover-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
+    .day-subcard-presence .day-subcard-title { color: #c4b5fd; }
+    .day-subcard-meals .day-subcard-title { color: #5eead4; }
+    .day-counts-bar {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
-      color: #1e293b;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
       font-size: 0.84rem;
+      color: var(--text-violet-strong);
+    }
+    .day-count-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-weight: 600;
+    }
+    .household-group-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+    }
+    .household-group-toggle {
+      width: 100%;
+      background: transparent;
+      color: var(--text-main);
+      padding: 2px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: left;
+      box-shadow: none;
+    }
+    .household-group-toggle:hover {
+      filter: none;
+      color: var(--turquoise);
+    }
+    .household-members-list {
+      margin: 8px 0 2px 16px;
+      padding: 0;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+    .meal-slot-block {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(66, 58, 97, 0.55);
+    }
+    .meal-slot-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-violet);
+      margin-bottom: 6px;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(10, 8, 16, 0.72);
-      z-index: 80;
+      background: rgba(8, 6, 15, 0.76);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 70;
     }
     .modal-card {
-      width: 100%;
-      max-width: 440px;
       background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--text-violet-strong);
+    }
+    .detail-block {
+      background: var(--bg-subtle);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--turquoise);
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .detail-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--turquoise);
+      font-weight: 700;
+      margin-bottom: 4px;
     }
 
-    .error-popup-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 8, 16, 0.58);
-      z-index: 95;
+    .member-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--bg-subtle);
     }
-    .error-popup-card {
+    .meals-table {
       width: 100%;
-      max-width: 410px;
-      background: #2a1019;
-      color: #ffe4e6;
-      border: 2px solid #e11d48;
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .meals-table th, .meals-table td {
+      border: 1px solid var(--border);
+      padding: 8px;
       text-align: center;
     }
-    .error-popup-title {
-      font-family: var(--font-display);
+    .meals-table th {
+      background: var(--bg-elevated);
+      color: var(--turquoise);
+    }
+    .meals-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-violet-strong);
+    }
+    .stay-item {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 700;
-      font-size: 1.05rem;
-      color: #fda4af;
-      margin: 0 0 8px;
+      background: var(--violet-soft);
+      color: var(--text-violet);
+      border: 1px solid rgba(168, 85, 247, 0.35);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-wrap">
-      <svg class="brand-logo" viewBox="0 0 84 64" fill="none" aria-hidden="true">
-        <path d="M5 42C13 33 19 20 26 20C32 20 36 30 42 29C48 28 54 15 62 16C69 17 74 31 79 42" stroke="#5b21b6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.68" />
-        <path d="M10 42C17 35 21 26 26 26C31 26 35 34 41 33" stroke="#6d28d9" stroke-width="1.3" stroke-linecap="round" opacity="0.45" />
-        <path d="M18 48V34L29 25L40 34V48H18Z" fill="#4c1d95" fill-opacity="0.22" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M27 48V40H31V48" stroke="#6d28d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx="48" cy="36.5" r="2.7" fill="#6d28d9" fill-opacity="0.85" />
-        <path d="M44.5 48C44.8 43.2 46 40.5 48 40.5C50 40.5 51.2 43.2 51.5 48" stroke="#6d28d9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx="56.5" cy="38" r="2.3" fill="#5b21b6" fill-opacity="0.78" />
-        <path d="M53.5 48C53.8 44 54.8 41.8 56.5 41.8C58.2 41.8 59.2 44 59.5 48" stroke="#5b21b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M5 48.5C28 48 54 48.8 79 48.2" stroke="#6d28d9" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />
-      </svg>
-      <h1>On est complet !</h1>
-    </div>
-    <div id="user-bar" class="hidden">
-      <span id="user-email" style="margin-right:10px;font-size:0.86rem;color:var(--text-muted);"></span>
-      <button class="secondary small" onclick="signOut()">Déconnexion</button>
-    </div>
-  </header>
-
-  <div class="container">
-    <div id="feedback"></div>
-
-    <!-- Connexion / Inscription -->
-    <section id="auth-section" class="card tint-violet">
-      <h2>Connexion ou création de compte</h2>
-      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0;">
-        Un seul compte par couple ou membre adulte. Votre session reste active sur cet appareil.
-      </p>
-      <div class="row">
-        <div class="col">
-          <label for="auth-email">Adresse e-mail</label>
-          <input id="auth-email" type="email" placeholder="prenom@exemple.fr" />
-        </div>
-        <div class="col">
-          <label for="auth-password">Mot de passe (6 caractères min.)</label>
-          <div style="position:relative;">
-            <input id="auth-password" type="password" placeholder="••••••••" style="padding-right:42px;" />
-            <button type="button" id="toggle-pwd-btn" onclick="togglePasswordVisibility()" aria-label="Afficher le mot de passe" title="Afficher / masquer le mot de passe" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;color:var(--text-violet);padding:4px 6px;display:flex;align-items:center;box-shadow:none;">
-              <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
-          </div>
-        </div>
+  <div id="auth-view" class="container auth-box">
+    <div class="card">
+      <div style="text-align:center;margin-bottom:14px;">
+        <h1 class="app-main-title">On est complet !</h1>
+        <p class="app-subtitle">qui est là ?</p>
       </div>
-      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button onclick="signIn()">Se connecter</button>
-        <button class="secondary" onclick="signUp()">Créer un compte</button>
+      <p class="muted" style="text-align:center;">Connecte-toi pour gérer les séjours et les repas.</p>
+      <div class="row mt-3">
+        <button id="show-login-btn" type="button" onclick="switchAuthMode('login')">Connexion</button>
+        <button id="show-signup-btn" type="button" class="secondary" onclick="switchAuthMode('signup')">Créer un compte</button>
       </div>
+
+      <form id="login-form" class="mt-4" onsubmit="handleLogin(event)">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" required placeholder="prenom@exemple.fr" />
+        <label for="login-password" class="mt-3">Mot de passe</label>
+        <input id="login-password" type="password" required placeholder="••••••••" />
+        <button type="submit" class="mt-4" style="width:100%;">Se connecter</button>
+      </form>
+
+      <form id="signup-form" class="mt-4 hidden" onsubmit="handleSignup(event)">
+        <label for="signup-account-name">Nom du compte (ex. Famille Dupont)</label>
+        <input id="signup-account-name" type="text" required placeholder="Famille Dupont" />
+        <label for="signup-email" class="mt-3">Email</label>
+        <input id="signup-email" type="email" required placeholder="prenom@exemple.fr" />
+        <label for="signup-password" class="mt-3">Mot de passe (6 caractères min.)</label>
+        <input id="signup-password" type="password" minlength="6" required placeholder="••••••••" />
+        <button type="submit" class="mt-4" style="width:100%;">Créer mon compte</button>
+      </form>
+
+      <div id="auth-message" class="error"></div>
+    </div>
+  </div>
+
+  <div id="app-view" class="container hidden">
+    <div class="topbar">
+      <div>
+        <h1 class="app-main-title">On est complet !</h1>
+        <p class="app-subtitle">qui est là ?</p>
+      </div>
+      <div class="topbar-right">
+        <div class="house-switch" id="house-switch"></div>
+        <span id="current-user-badge" class="user-badge"></span>
+        <button type="button" class="secondary small" onclick="handleLogout()">Déconnexion</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="tab-planning" type="button" class="tab-btn active" onclick="switchTab('planning')">Planning</button>
+      <button id="tab-add-stay" type="button" class="tab-btn" onclick="switchTab('add-stay')">Ajouter un séjour</button>
+      <button id="tab-my-stays" type="button" class="tab-btn" onclick="switchTab('my-stays')">Mes séjours</button>
+      <button id="tab-family" type="button" class="tab-btn" onclick="switchTab('family')">Ma famille</button>
+    </div>
+
+    <section id="view-planning" class="card">
+      <div class="calendar-header">
+        <div class="row">
+          <button type="button" class="secondary small" onclick="changeMonth(-1)">◀ Mois précédent</button>
+          <button type="button" class="secondary small" onclick="goToCurrentMonth()">Aujourd'hui</button>
+          <button type="button" class="secondary small" onclick="changeMonth(1)">Mois suivant ▶</button>
+        </div>
+        <h2 id="calendar-month-title" style="margin:0;color:var(--text-violet-strong);"></h2>
+      </div>
+      <div id="calendar-container"></div>
     </section>
 
-    <!-- Application connectée -->
-    <main id="app-section" class="hidden">
-      <div class="tabs">
-        <button id="tab-planning" class="tab-btn active" onclick="switchTab('planning')">Planning</button>
-        <button id="tab-calendar" class="tab-btn secondary" onclick="switchTab('calendar')">Réservation</button>
-        <button id="tab-stays" class="tab-btn secondary" onclick="switchTab('stays')">Mes séjours</button>
-        <button id="tab-household" class="tab-btn secondary" onclick="switchTab('household')">Mon foyer</button>
-      </div>
-
-      <!-- Sélecteur de maison pour Planning et Réservation -->
-      <div id="house-bar" class="card tint-turquoise">
-        <label for="house-select">Maison</label>
-        <select id="house-select" onchange="onHouseChange()"></select>
-      </div>
-
-      <!-- Onglet 1 : Planning mensuel -->
-      <section id="view-planning" class="card tint-violet">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <h2 style="margin:0;">Planning des séjours</h2>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="secondary small" onclick="shiftPlanningMonths(-1)">← Mois précédent</button>
-            <button type="button" class="secondary small" onclick="resetPlanningMonths()">Aujourd'hui</button>
-            <button type="button" class="secondary small" onclick="shiftPlanningMonths(1)">Mois suivant →</button>
+    <section id="view-add-stay" class="card hidden">
+      <h2 style="color:var(--text-violet-strong);">Ajouter un séjour</h2>
+      <form id="stay-form" onsubmit="handleSaveStay(event)">
+        <div class="grid-2">
+          <div>
+            <label for="stay-house">Maison</label>
+            <select id="stay-house" required onchange="onStayFormContextChange()"></select>
+          </div>
+          <div>
+            <label for="stay-room">Chambre / espace (optionnel)</label>
+            <input id="stay-room" type="text" placeholder="Ex. Chambre bleue, Suite parentale..." />
           </div>
         </div>
-        <div id="planning-grid" class="planning-grid"></div>
-        <div style="margin-top:16px;text-align:center;">
-          <button type="button" class="secondary" onclick="showMorePlanningMonths()">Afficher les mois suivants (+6 mois)</button>
-        </div>
-      </section>
 
-      <!-- Onglet 2 : Réservation -->
-      <section id="view-calendar" class="card tint-turquoise hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h2 style="margin:0;">Réservation</h2>
-          <button type="button" id="open-reservation-btn" onclick="toggleReservationForm(true)">Nouvelle réservation</button>
-        </div>
-
-        <div id="stay-form-card" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h3 id="stay-form-title" style="margin:0;font-size:1rem;color:var(--text-violet-strong);">Nouvelle réservation</h3>
-            <button type="button" class="secondary small" onclick="cancelEditStay()">Fermer</button>
+        <div class="grid-2 mt-3">
+          <div>
+            <label for="stay-start">Date d'arrivée</label>
+            <input id="stay-start" type="date" required onchange="onStayDatesOrMembersChange()" />
           </div>
-          <form id="stay-form" novalidate onsubmit="saveStay(event)" style="margin-top:12px;">
-            <div class="row">
-              <div class="col">
-                <label for="start-date">Date d'arrivée</label>
-                <input id="start-date" type="date" onclick="openDatePicker(this)" onchange="refreshMealsGrid()" />
-              </div>
-              <div class="col">
-                <label for="end-date">Date de départ</label>
-                <input id="end-date" type="date" onclick="openDatePicker(this)" onchange="refreshMealsGrid()" />
-              </div>
-            </div>
+          <div>
+            <label for="stay-end">Date de départ</label>
+            <input id="stay-end" type="date" required onchange="onStayDatesOrMembersChange()" />
+          </div>
+        </div>
 
-            <h3>Personnes présentes sur ce séjour</h3>
-            <div id="attendees-box" class="row"></div>
+        <div class="mt-4">
+          <label>Membres présents sur ce séjour</label>
+          <div id="stay-members-checklist" class="mt-2"></div>
+        </div>
 
-            <h3>Chambres souhaitées</h3>
-            <div id="rooms-box"></div>
+        <div id="stay-meals-section" class="mt-4">
+          <label>Repas par jour (modifiable à la carte)</label>
+          <div id="stay-meals-table-wrap"></div>
+        </div>
 
-            <div id="meals-section" class="hidden">
-              <h3>Repas jour par jour</h3>
-              <div id="meals-box"></div>
-            </div>
+        <div class="mt-3">
+          <label for="stay-notes">Notes / commentaires</label>
+          <textarea id="stay-notes" rows="2" placeholder="Heure d'arrivée, allergies, infos utiles..."></textarea>
+        </div>
 
-            <div style="margin-top:12px;">
-              <label for="stay-notes">Note (optionnel)</label>
-              <input id="stay-notes" type="text" placeholder="Ex. arrivée vers 18h, besoin d'une chaise haute..." />
-            </div>
+        <div id="stay-form-message" class="error"></div>
+        <div class="row mt-4">
+          <button type="submit" id="stay-submit-btn">Enregistrer le séjour</button>
+          <button type="button" id="stay-cancel-edit-btn" class="secondary hidden" onclick="cancelEditStay()">Annuler la modification</button>
+        </div>
+      </form>
+    </section>
 
-            <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="submit" id="stay-submit-btn">Enregistrer le séjour</button>
-            </div>
+    <section id="view-my-stays" class="card hidden">
+      <h2 style="color:var(--text-violet-strong);">Mes séjours</h2>
+      <div id="my-stays-list" class="mt-3"></div>
+    </section>
+
+    <section id="view-family" class="card hidden">
+      <div class="grid-2">
+        <div>
+          <h2 style="color:var(--text-violet-strong);">Nom de mon compte</h2>
+          <form onsubmit="handleUpdateAccountName(event)">
+            <label for="account-name-input">Nom affiché sur le planning</label>
+            <input id="account-name-input" type="text" required />
+            <button type="submit" class="mt-3">Enregistrer le nom</button>
+            <div id="account-name-message" class="success"></div>
           </form>
         </div>
-      </section>
 
-      <!-- Onglet 3 : Mes séjours (classés par maison) -->
-      <section id="view-stays" class="card tint-violet hidden">
-        <h2>Mes séjours</h2>
-        <p style="color:var(--text-muted);font-size:0.85rem;margin-top:-6px;">
-          Vos séjours classés par maison. Cliquez sur l'un de vos séjours pour le modifier.
-        </p>
-        <div id="stays-list"></div>
-      </section>
-
-      <!-- Onglet 4 : Mon foyer -->
-      <section id="view-household" class="card tint-turquoise hidden">
-        <h2>Mon foyer</h2>
-        <div class="row" style="margin-bottom:14px;">
-          <div class="col">
-            <label for="account-name">Nom du compte / foyer (ex. Clo & Mika)</label>
-            <input id="account-name" type="text" placeholder="Clo & Mika" />
-          </div>
-          <div class="col" style="align-self:flex-end;">
-            <button onclick="saveProfile()">Enregistrer le nom</button>
-          </div>
-        </div>
-
-        <h3>Ajouter une personne à mon foyer</h3>
-        <div class="row">
-          <div class="col">
-            <label for="member-name">Prénom</label>
-            <input id="member-name" type="text" placeholder="Prénom" />
-          </div>
-          <div class="col">
-            <label for="member-type">Catégorie</label>
-            <select id="member-type">
+        <div>
+          <h2 style="color:var(--text-violet-strong);">Membres de ma famille</h2>
+          <form class="row" onsubmit="handleAddFamilyMember(event)">
+            <input id="new-member-name" type="text" placeholder="Prénom du membre" required style="flex:1;min-width:140px;" />
+            <select id="new-member-type" style="width:auto;min-width:120px;">
               <option value="adult">Adulte</option>
               <option value="child">Enfant</option>
               <option value="baby">Bébé</option>
             </select>
-          </div>
-          <div class="col" style="align-self:flex-end;">
-            <button onclick="addHouseholdMember()">Ajouter</button>
-          </div>
+            <button type="submit">Ajouter</button>
+          </form>
+          <div id="family-members-list" class="mt-3"></div>
         </div>
-
-        <div id="household-list" style="margin-top:16px;"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Fenêtre blanche à côté du jour cliqué sur le planning -->
-  <div id="planning-day-popover" class="day-popover hidden"></div>
-
-  <!-- Modale récapitulatif séjour au clic sur le prénom -->
-  <div id="stay-summary-modal" class="modal-backdrop hidden" onclick="closeStaySummaryModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-        <h2 style="margin:0;">Récapitulatif du séjour</h2>
-        <button type="button" class="secondary small" onclick="closeStaySummaryModal()">✕</button>
       </div>
-      <div id="stay-summary-body" style="font-size:0.9rem;"></div>
-    </div>
+    </section>
   </div>
 
-  <!-- Pop-up d'erreur rouge centré -->
-  <div id="error-popup" class="error-popup-backdrop hidden" onclick="closeErrorPopup()">
-    <div class="error-popup-card" onclick="event.stopPropagation()">
-      <div class="error-popup-title">Attention</div>
-      <p id="error-popup-text" style="margin:0 0 14px;font-size:0.92rem;"></p>
-      <button type="button" class="danger small" onclick="closeErrorPopup()">OK</button>
+  <div id="planning-day-popover" class="day-popover hidden" onclick="event.stopPropagation()"></div>
+
+  <div id="stay-detail-modal" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modal-stay-title" class="modal-title">Détails du séjour</h3>
+        <button type="button" class="secondary small" onclick="closeStayModal()">✕</button>
+      </div>
+      <div id="modal-stay-body"></div>
+      <div id="modal-stay-actions" class="row mt-4"></div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://ddbiyxpzhmhigcretuxf.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_NbGyr5mp4Vj2lhWKCnHgEw_hrFaDpY8";
+    const SUPABASE_URL = "https://wcfijquhspzcvdwdnvyu.supabase.co";
+    const SUPABASE_ANON_KEY = "COLLE_TA_CLE_PUBLISHABLE_SUPABASE_ICI";
 
-    const STORAGE_TAB_KEY = "on_est_complet_active_tab";
-    const PARIS_TZ = "Europe/Paris";
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: {
-        storage: window.localStorage,
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    });
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const APP_TIMEZONE = "Europe/Paris";
 
     let currentUser = null;
+    let currentProfile = null;
     let houses = [];
-    let rooms = [];
-    let householdMembers = [];
-    let allStays = [];
+    let selectedHouseId = null;
+    let familyMembers = [];
     let houseStays = [];
+    let myStays = [];
     let editingStayId = null;
-    let planningMonthOffset = 0;
-    let planningMonthsCount = 6;
+    let currentCalendarDate = getParisTodayDate();
     let selectedPlanningDate = null;
-    let lastClickCoords = null;
-    let feedbackTimer = null;
 
-    const ZONE_STYLES = [
-      { bg: "rgba(20, 184, 166, 0.14)", border: "#14b8a6", title: "#5eead4" },
-      { bg: "rgba(139, 92, 246, 0.15)", border: "#a78bfa", title: "#ddd6fe" },
-      { bg: "rgba(190, 24, 93, 0.18)", border: "#be185d", title: "#f9a8d4" },
-      { bg: "rgba(6, 182, 212, 0.14)", border: "#22d3ee", title: "#67e8f9" },
-      { bg: "rgba(157, 23, 77, 0.18)", border: "#db2777", title: "#fbcfe8" }
-    ];
-
-    const HOUSEHOLD_BAR_PALETTE = [
-      { bg: "#14b8a6", text: "#061816" },
-      { bg: "#9f7aea", text: "#140929" },
-      { bg: "#be185d", text: "#fff1f6" },
-      { bg: "#0284c7", text: "#061826" },
-      { bg: "#7c3aed", text: "#f5f3ff" },
-      { bg: "#0d9488", text: "#051917" }
-    ];
-
-    function getHouseholdColor(key) {
-      const str = String(key || "foyer");
-      let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
-      }
-      return HOUSEHOLD_BAR_PALETTE[hash % HOUSEHOLD_BAR_PALETTE.length];
-    }
-
-    function showErrorPopup(text) {
-      document.getElementById("error-popup-text").textContent = text;
-      document.getElementById("error-popup").classList.remove("hidden");
-    }
-
-    function closeErrorPopup() {
-      document.getElementById("error-popup").classList.add("hidden");
-    }
-
-    function showMsg(text, isError = false) {
-      if (isError) {
-        showErrorPopup(text);
-        return;
-      }
-      const el = document.getElementById("feedback");
-      if (feedbackTimer) {
-        clearTimeout(feedbackTimer);
-        feedbackTimer = null;
-      }
-      if (!text) {
-        el.innerHTML = "";
-        return;
-      }
-      el.innerHTML = `<div class="message ok">${escapeHtml(text)}</div>`;
-      feedbackTimer = setTimeout(() => {
-        el.innerHTML = "";
-        feedbackTimer = null;
-      }, 5000);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function openDatePicker(input) {
-      if (input && typeof input.showPicker === "function") {
-        try { input.showPicker(); } catch (_e) {}
-      }
-    }
-
-    // Conversion d'une date calendaire YYYY-MM-DD en chaîne ISO dans le fuseau Europe/Paris (ancre midi UTC pour éviter tout changement de jour)
-    function formatIsoInParis(dateObj) {
+    function getParisTodayDate() {
       const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: PARIS_TZ,
+        timeZone: APP_TIMEZONE,
         year: "numeric",
         month: "2-digit",
         day: "2-digit"
-      }).formatToParts(dateObj);
-      const y = parts.find(p => p.type === "year")?.value;
-      const m = parts.find(p => p.type === "month")?.value;
-      const d = parts.find(p => p.type === "day")?.value;
+      }).formatToParts(new Date());
+      const y = Number(parts.find(p => p.type === "year").value);
+      const m = Number(parts.find(p => p.type === "month").value) - 1;
+      const d = Number(parts.find(p => p.type === "day").value);
+      return new Date(y, m, d);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatMemberType(type) {
+      if (type === "child") return "Enfant";
+      if (type === "baby") return "Bébé";
+      return "Adulte";
+    }
+
+    function parseIsoDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
     }
 
-    function shiftIsoDateDays(isoDate, deltaDays) {
-      if (!isoDate) return isoDate;
-      const [y, m, d] = isoDate.split("-").map(Number);
-      const anchor = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-      anchor.setUTCDate(anchor.getUTCDate() + deltaDays);
-      return formatIsoInParis(anchor);
+    function addDays(dateObj, days) {
+      const copy = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      copy.setDate(copy.getDate() + days);
+      return copy;
     }
 
-    function getParisTodayIso() {
-      return formatIsoInParis(new Date());
-    }
-
-    // Corrige les dates de repas d'un séjour déjà enregistré si elles étaient décalées de -1 jour (ancien bug UTC)
-    function normalizeStayMealsForParis(stay) {
-      const meals = stay.stay_meals || [];
-      if (!meals.length || !stay.start_date || !stay.end_date) return meals;
-
-      const stayDates = new Set(getDatesBetween(stay.start_date, stay.end_date));
-      const inRangeCount = meals.filter(m => stayDates.has(m.meal_date)).length;
-      const shiftedPlusOneCount = meals.filter(m => stayDates.has(shiftIsoDateDays(m.meal_date, 1))).length;
-
-      if (inRangeCount === 0 && shiftedPlusOneCount > 0) {
-        return meals.map(m => ({
-          ...m,
-          meal_date: shiftIsoDateDays(m.meal_date, 1)
-        }));
+    function enumerateDates(startStr, endStr) {
+      const res = [];
+      let cur = parseIsoDate(startStr);
+      const end = parseIsoDate(endStr);
+      while (cur <= end) {
+        res.push(toIsoDate(cur));
+        cur = addDays(cur, 1);
       }
-      return meals;
+      return res;
     }
 
-    function togglePasswordVisibility() {
-      const input = document.getElementById("auth-password");
-      const icon = document.getElementById("eye-icon");
-      const isHidden = input.type === "password";
-      input.type = isHidden ? "text" : "password";
-      icon.innerHTML = isHidden
-        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
-        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+    function formatDayLabelShort(isoStr) {
+      const d = parseIsoDate(isoStr);
+      const formatted = new Intl.DateTimeFormat("fr-FR", {
+        timeZone: APP_TIMEZONE,
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit"
+      }).format(d);
+      return `${formatted.replace(".", "")} (${isoStr})`;
     }
 
-    async function signIn() {
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) showMsg(error.message, true);
+    function formatDateFr(isoStr) {
+      if (!isoStr) return "";
+      const d = parseIsoDate(isoStr);
+      return new Intl.DateTimeFormat("fr-FR", {
+        timeZone: APP_TIMEZONE,
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).format(d);
     }
 
-    async function signUp() {
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-      const { data, error } = await sb.auth.signUp({ email, password });
-      if (error) return showMsg(error.message, true);
-      if (data.user) {
-        await sb.from("profiles").upsert({
-          id: data.user.id,
-          account_name: email.split("@")[0]
-        });
+    function switchAuthMode(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+      document.getElementById("signup-form").classList.toggle("hidden", isLogin);
+      document.getElementById("show-login-btn").classList.toggle("secondary", !isLogin);
+      document.getElementById("show-signup-btn").classList.toggle("secondary", isLogin);
+      document.getElementById("auth-message").textContent = "";
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById("auth-message").textContent = "";
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById("auth-message").textContent = error.message;
       }
-      showMsg("Compte créé ! Si la confirmation par e-mail est active, vérifie ta boîte mail, sinon connecte-toi.");
     }
 
-    async function signOut() {
-      closeDayPopover();
-      closeStaySummaryModal();
-      await sb.auth.signOut();
-    }
+    async function handleSignup(e) {
+      e.preventDefault();
+      document.getElementById("auth-message").textContent = "";
+      const accountName = document.getElementById("signup-account-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const password = document.getElementById("signup-password").value;
 
-    const VALID_TABS = ["planning", "calendar", "stays", "household"];
-
-    function switchTab(tab, persist = true) {
-      const targetTab = VALID_TABS.includes(tab) ? tab : "planning";
-      if (persist) {
-        try { window.localStorage.setItem(STORAGE_TAB_KEY, targetTab); } catch (_e) {}
-      }
-
-      if (targetTab !== "planning") {
-        closeDayPopover();
-      }
-
-      document.getElementById("view-planning").classList.toggle("hidden", targetTab !== "planning");
-      document.getElementById("view-calendar").classList.toggle("hidden", targetTab !== "calendar");
-      document.getElementById("view-stays").classList.toggle("hidden", targetTab !== "stays");
-      document.getElementById("view-household").classList.toggle("hidden", targetTab !== "household");
-      document.getElementById("house-bar").classList.toggle("hidden", targetTab !== "planning" && targetTab !== "calendar");
-
-      VALID_TABS.forEach(t => {
-        const btn = document.getElementById(`tab-${t}`);
-        btn.classList.toggle("active", t === targetTab);
-        btn.classList.toggle("secondary", t !== targetTab);
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { data: { account_name: accountName } }
       });
-    }
 
-    async function initApp(user) {
-      if (currentUser?.id === user.id && houses.length > 0) return;
-      currentUser = user;
-      document.getElementById("auth-section").classList.add("hidden");
-      document.getElementById("app-section").classList.remove("hidden");
-      document.getElementById("user-bar").classList.remove("hidden");
-      document.getElementById("user-email").textContent = user.email;
-
-      await sb.from("profiles").upsert(
-        { id: user.id, account_name: user.email.split("@")[0] },
-        { onConflict: "id", ignoreDuplicates: true }
-      );
-
-      const [{ data: h }, { data: r }, { data: p }, { data: m }] = await Promise.all([
-        sb.from("houses").select("*").order("name"),
-        sb.from("rooms").select("*").order("sort_order"),
-        sb.from("profiles").select("*").eq("id", user.id).single(),
-        sb.from("household_members").select("*").eq("profile_id", user.id).order("sort_order")
-      ]);
-
-      houses = h || [];
-      rooms = r || [];
-      householdMembers = m || [];
-      document.getElementById("account-name").value = p?.account_name || "";
-
-      const select = document.getElementById("house-select");
-      const previousHouse = select.value;
-      select.innerHTML = houses.map(house =>
-        `<option value="${house.id}">${escapeHtml(house.name)}</option>`
-      ).join("");
-      if (previousHouse && houses.some(x => x.id === previousHouse)) {
-        select.value = previousHouse;
-      }
-
-      let savedTab = "planning";
-      try {
-        savedTab = window.localStorage.getItem(STORAGE_TAB_KEY) || "planning";
-      } catch (_e) {}
-      switchTab(savedTab, false);
-
-      renderHousehold();
-      renderAttendeesBox();
-      await onHouseChange();
-    }
-
-    async function saveProfile() {
-      const name = document.getElementById("account-name").value.trim();
-      if (!name) return showMsg("Merci d'indiquer un nom de foyer.", true);
-      const { error } = await sb.from("profiles").upsert({ id: currentUser.id, account_name: name });
-      if (error) showMsg(error.message, true);
-      else showMsg("Nom du foyer enregistré.");
-    }
-
-    async function addHouseholdMember() {
-      const first_name = document.getElementById("member-name").value.trim();
-      const member_type = document.getElementById("member-type").value;
-      if (!first_name) return showMsg("Merci d'indiquer un prénom.", true);
-      const { data, error } = await sb.from("household_members").insert({
-        profile_id: currentUser.id,
-        first_name,
-        member_type,
-        sort_order: householdMembers.length + 1
-      }).select().single();
-      if (error) return showMsg(error.message, true);
-      householdMembers.push(data);
-      document.getElementById("member-name").value = "";
-      renderHousehold();
-      if (!editingStayId) renderAttendeesBox();
-    }
-
-    async function deleteHouseholdMember(id) {
-      const { error } = await sb.from("household_members").delete().eq("id", id);
-      if (error) return showMsg(error.message, true);
-      householdMembers = householdMembers.filter(m => m.id !== id);
-      renderHousehold();
-      if (!editingStayId) renderAttendeesBox();
-    }
-
-    function renderHousehold() {
-      const labels = { adult: "Adulte", child: "Enfant", baby: "Bébé" };
-      const box = document.getElementById("household-list");
-      if (!householdMembers.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);'>Aucune personne enregistrée pour l'instant.</p>";
+      if (error) {
+        document.getElementById("auth-message").textContent = error.message;
         return;
       }
-      box.innerHTML = householdMembers.map(m => `
-        <div class="stay-item house-a" style="display:flex;justify-content:space-between;align-items:center;">
+
+      if (data.user && data.session) {
+        await supabaseClient.from("profiles").upsert({
+          id: data.user.id,
+          account_name: accountName
+        });
+      } else {
+        document.getElementById("auth-message").className = "success";
+        document.getElementById("auth-message").textContent =
+          "Compte créé ! Vérifie ta boîte mail si la confirmation est activée, puis connecte-toi.";
+      }
+    }
+
+    async function handleLogout() {
+      closeDayPopover();
+      closeStayModal();
+      await supabaseClient.auth.signOut();
+    }
+
+    supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) {
+        currentUser = session.user;
+        document.getElementById("auth-view").classList.add("hidden");
+        document.getElementById("app-view").classList.remove("hidden");
+        await initAppData();
+      } else {
+        currentUser = null;
+        currentProfile = null;
+        document.getElementById("app-view").classList.add("hidden");
+        document.getElementById("auth-view").classList.remove("hidden");
+      }
+    });
+
+    async function initAppData() {
+      await loadProfile();
+      await loadHouses();
+      await loadFamilyMembers();
+      await loadAllStaysData();
+      renderHouseSwitch();
+      renderStayHouseSelect();
+      renderFamilyMembers();
+      renderCalendar();
+      renderMyStays();
+      renderStayFormDynamicSections();
+    }
+
+    async function loadProfile() {
+      const { data } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", currentUser.id)
+        .single();
+
+      if (data) {
+        currentProfile = data;
+      } else {
+        const fallbackName = currentUser.user_metadata?.account_name || currentUser.email.split("@")[0];
+        const { data: created } = await supabaseClient
+          .from("profiles")
+          .upsert({ id: currentUser.id, account_name: fallbackName })
+          .select()
+          .single();
+        currentProfile = created || { id: currentUser.id, account_name: fallbackName };
+      }
+
+      document.getElementById("current-user-badge").textContent = currentProfile.account_name;
+      document.getElementById("account-name-input").value = currentProfile.account_name;
+    }
+
+    async function loadHouses() {
+      const { data } = await supabaseClient.from("houses").select("*").order("id");
+      houses = data || [];
+      if (!selectedHouseId && houses.length > 0) {
+        selectedHouseId = houses[0].id;
+      }
+    }
+
+    function getSelectedHouse() {
+      return houses.find(h => String(h.id) === String(selectedHouseId)) || houses[0] || null;
+    }
+
+    function renderHouseSwitch() {
+      const wrap = document.getElementById("house-switch");
+      wrap.innerHTML = houses.map(h => `
+        <button
+          type="button"
+          class="house-btn ${String(h.id) === String(selectedHouseId) ? "active" : ""}"
+          onclick="selectHouse('${h.id}')"
+        >
+          ${escapeHtml(h.name)}
+        </button>
+      `).join("");
+    }
+
+    async function selectHouse(houseId) {
+      selectedHouseId = houseId;
+      closeDayPopover();
+      renderHouseSwitch();
+      const stayHouseSelect = document.getElementById("stay-house");
+      if (!editingStayId && stayHouseSelect) {
+        stayHouseSelect.value = houseId;
+      }
+      await loadAllStaysData();
+      renderCalendar();
+      renderStayFormDynamicSections();
+    }
+
+    function renderStayHouseSelect() {
+      const select = document.getElementById("stay-house");
+      select.innerHTML = houses.map(h => `
+        <option value="${h.id}" ${String(h.id) === String(selectedHouseId) ? "selected" : ""}>
+          ${escapeHtml(h.name)}
+        </option>
+      `).join("");
+    }
+
+    async function loadFamilyMembers() {
+      const { data } = await supabaseClient
+        .from("family_members")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: true });
+      familyMembers = data || [];
+    }
+
+    async function handleUpdateAccountName(e) {
+      e.preventDefault();
+      const newName = document.getElementById("account-name-input").value.trim();
+      if (!newName) return;
+
+      const { error } = await supabaseClient
+        .from("profiles")
+        .update({ account_name: newName })
+        .eq("id", currentUser.id);
+
+      if (!error) {
+        currentProfile.account_name = newName;
+        document.getElementById("current-user-badge").textContent = newName;
+        document.getElementById("account-name-message").textContent = "Nom enregistré.";
+        await loadAllStaysData();
+        renderCalendar();
+        renderMyStays();
+      }
+    }
+
+    async function handleAddFamilyMember(e) {
+      e.preventDefault();
+      const input = document.getElementById("new-member-name");
+      const typeSelect = document.getElementById("new-member-type");
+      const name = input.value.trim();
+      const memberType = typeSelect.value || "adult";
+      if (!name) return;
+
+      const { error } = await supabaseClient
+        .from("family_members")
+        .insert({ user_id: currentUser.id, name, member_type: memberType });
+
+      if (!error) {
+        input.value = "";
+        typeSelect.value = "adult";
+        await loadFamilyMembers();
+        renderFamilyMembers();
+        renderStayFormDynamicSections();
+      }
+    }
+
+    async function handleChangeMemberType(memberId, newType) {
+      const { error } = await supabaseClient
+        .from("family_members")
+        .update({ member_type: newType })
+        .eq("id", memberId)
+        .eq("user_id", currentUser.id);
+
+      if (!error) {
+        await loadFamilyMembers();
+        renderFamilyMembers();
+        renderStayFormDynamicSections();
+      }
+    }
+
+    async function handleDeleteMember(memberId) {
+      await supabaseClient.from("family_members").delete().eq("id", memberId);
+      await loadFamilyMembers();
+      renderFamilyMembers();
+      renderStayFormDynamicSections();
+    }
+
+    function renderFamilyMembers() {
+      const list = document.getElementById("family-members-list");
+      if (!familyMembers.length) {
+        list.innerHTML = `<p class="muted">Aucun membre ajouté pour l'instant.</p>`;
+        return;
+      }
+      list.innerHTML = familyMembers.map(m => `
+        <div class="member-row">
           <div>
-            <strong>${escapeHtml(m.first_name)}</strong>
-            <span class="badge account">${labels[m.member_type] || m.member_type}</span>
+            <strong>${escapeHtml(m.name)}</strong>
+            <span class="badge" style="margin-left:6px;">${formatMemberType(m.member_type)}</span>
           </div>
-          <button class="danger small" onclick="deleteHouseholdMember('${m.id}')">Supprimer</button>
+          <div class="row" style="gap:6px;">
+            <select aria-label="Catégorie de ${escapeHtml(m.name)}" style="width:auto;padding:5px 8px;font-size:0.82rem;" onchange="handleChangeMemberType('${m.id}', this.value)">
+              <option value="adult" ${(m.member_type || "adult") === "adult" ? "selected" : ""}>Adulte</option>
+              <option value="child" ${m.member_type === "child" ? "selected" : ""}>Enfant</option>
+              <option value="baby" ${m.member_type === "baby" ? "selected" : ""}>Bébé</option>
+            </select>
+            <button type="button" class="danger small" onclick="handleDeleteMember('${m.id}')">Supprimer</button>
+          </div>
         </div>
       `).join("");
     }
 
-    function renderAttendeesBox(checkedIds = null) {
-      const typeLabels = { adult: "adulte", child: "enfant", baby: "bébé" };
-      const box = document.getElementById("attendees-box");
-      if (!householdMembers.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);font-size:0.9rem;'>Ajoutez les membres de votre foyer dans l'onglet « Mon foyer » pour les retrouver ici.</p>";
-        return;
-      }
-      box.innerHTML = householdMembers.map(m => {
-        const isChecked = checkedIds ? checkedIds.includes(m.id) : true;
-        return `
-          <label style="font-weight:500;background:var(--bg-subtle);border:1px solid var(--border);padding:7px 11px;border-radius:8px;cursor:pointer;">
-            <input type="checkbox" class="attendee-cb" value="${m.id}" data-name="${escapeHtml(m.first_name)}" data-type="${m.member_type}" ${isChecked ? "checked" : ""} />
-            ${escapeHtml(m.first_name)} (${typeLabels[m.member_type] || m.member_type})
-          </label>
-        `;
-      }).join("");
-    }
-
-    function getSelectedHouse() {
-      const id = document.getElementById("house-select").value;
-      return houses.find(h => h.id === id) || null;
-    }
-
-    async function onHouseChange() {
-      const house = getSelectedHouse();
-      if (!house) return;
+    function switchTab(tabName) {
       closeDayPopover();
-      if (editingStayId) cancelEditStay(false);
-      document.getElementById("meals-section").classList.toggle("hidden", !house.has_meals);
-      renderRoomsBox(house.id);
-      refreshMealsGrid();
-      await loadAllStays();
-    }
-
-    function formatBedDescription(r) {
-      const parts = [];
-      if (r.double_beds) {
-        parts.push(`${r.double_beds} ${r.double_beds > 1 ? "lits doubles" : "lit double"}`);
-      }
-      if (r.single_beds) {
-        parts.push(`${r.single_beds} ${r.single_beds > 1 ? "lits simples" : "lit simple"}`);
-      }
-      if (r.baby_beds) {
-        parts.push(`${r.baby_beds} ${r.baby_beds > 1 ? "lits bébé" : "lit bébé"}`);
-      }
-      return parts.join(", ");
-    }
-
-    function renderRoomsBox(houseId) {
-      const houseRooms = rooms.filter(r => r.house_id === houseId);
-      const box = document.getElementById("rooms-box");
-      const zones = [];
-      const zoneMap = new Map();
-
-      houseRooms.forEach(r => {
-        const zoneName = r.floor_or_zone || "Autres chambres";
-        if (!zoneMap.has(zoneName)) {
-          zoneMap.set(zoneName, []);
-          zones.push(zoneName);
-        }
-        zoneMap.get(zoneName).push(r);
+      ["planning", "add-stay", "my-stays", "family"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tabName);
       });
-
-      box.innerHTML = zones.map((zoneName, idx) => {
-        const style = ZONE_STYLES[idx % ZONE_STYLES.length];
-        const zRooms = zoneMap.get(zoneName);
-        return `
-          <div class="zone-row" style="background:${style.bg};border-color:${style.border};">
-            <div class="zone-title" style="color:${style.title};">${escapeHtml(zoneName)}</div>
-            <div class="zone-rooms">
-              ${zRooms.map(r => {
-                const beds = formatBedDescription(r);
-                return `
-                  <label class="room-pill">
-                    <input type="checkbox" class="room-cb" value="${r.id}" />
-                    <span><strong>${escapeHtml(r.name)}</strong>${beds ? ` <span style="color:var(--text-muted);font-size:0.84rem;">(${escapeHtml(beds)})</span>` : ""}</span>
-                  </label>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
+      if (tabName === "planning") renderCalendar();
+      if (tabName === "my-stays") renderMyStays();
+      if (tabName === "add-stay") renderStayFormDynamicSections();
     }
 
-    function getDatesBetween(startStr, endStr) {
-      if (!startStr || !endStr || endStr < startStr) return [];
-      const dates = [];
-      const [sy, sm, sd] = startStr.split("-").map(Number);
-      const [ey, em, ed] = endStr.split("-").map(Number);
-      const cur = new Date(Date.UTC(sy, sm - 1, sd, 12, 0, 0));
-      const end = new Date(Date.UTC(ey, em - 1, ed, 12, 0, 0));
-      while (cur <= end && dates.length < 62) {
-        dates.push(formatIsoInParis(cur));
-        cur.setUTCDate(cur.getUTCDate() + 1);
-      }
-      return dates;
-    }
-
-    function refreshMealsGrid(existingMeals = null) {
+    async function loadAllStaysData() {
       const house = getSelectedHouse();
-      const box = document.getElementById("meals-box");
-      if (!house || !house.has_meals) { box.innerHTML = ""; return; }
-      const dates = getDatesBetween(
-        document.getElementById("start-date").value,
-        document.getElementById("end-date").value
-      );
-      if (!dates.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);font-size:0.88rem;'>Choisissez une date d'arrivée et de départ pour sélectionner les repas.</p>";
-        return;
+      if (house) {
+        const { data: hStays } = await supabaseClient
+          .from("stays")
+          .select(`
+            *,
+            houses(id, name, has_meals),
+            profiles(id, account_name),
+            stay_attendees(*),
+            stay_meals(*)
+          `)
+          .eq("house_id", house.id)
+          .order("start_date", { ascending: true });
+        houseStays = hStays || [];
       }
 
-      const byDate = new Map();
-      if (existingMeals) {
-        existingMeals.forEach(m => byDate.set(m.meal_date, m));
-      }
-
-      box.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Jour</th>
-              <th style="text-align:center;">Déjeuner</th>
-              <th style="text-align:center;">Dîner</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${dates.map(d => {
-              const saved = byDate.get(d);
-              const luChecked = saved ? saved.lunch_count > 0 : true;
-              const diChecked = saved ? saved.dinner_count > 0 : true;
-              return `
-                <tr data-meal-date="${d}">
-                  <td>${formatDateFr(d)}</td>
-                  <td class="meal-cell" onclick="toggleCellCheckbox(event, this)"><input type="checkbox" class="meal-lu" ${luChecked ? "checked" : ""} /></td>
-                  <td class="meal-cell" onclick="toggleCellCheckbox(event, this)"><input type="checkbox" class="meal-di" ${diChecked ? "checked" : ""} /></td>
-                </tr>
-              `;
-            }).join("")}
-          </tbody>
-        </table>
-      `;
-    }
-
-    function toggleCellCheckbox(event, cell) {
-      if (event.target.tagName === "INPUT") return;
-      const cb = cell.querySelector("input[type='checkbox']");
-      if (cb) cb.checked = !cb.checked;
-    }
-
-    function formatDateFr(isoDate) {
-      if (!isoDate) return "";
-      const [y, m, d] = isoDate.split("-");
-      return `${d}/${m}/${y}`;
-    }
-
-    function formatDayLabelShort(isoDate) {
-      if (!isoDate) return "";
-      const [y, m, d] = isoDate.split("-").map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-      const weekday = dt.toLocaleDateString("fr-FR", { weekday: "long", timeZone: PARIS_TZ });
-      const monthShort = dt.toLocaleDateString("fr-FR", { month: "short", timeZone: PARIS_TZ });
-      return `${weekday} ${d} ${monthShort}`;
-    }
-
-    function toggleReservationForm(show) {
-      const formCard = document.getElementById("stay-form-card");
-      const openBtn = document.getElementById("open-reservation-btn");
-      if (show) {
-        formCard.classList.remove("hidden");
-        openBtn.classList.add("hidden");
-      } else {
-        formCard.classList.add("hidden");
-        openBtn.classList.remove("hidden");
-      }
-    }
-
-    function startEditStay(stayId) {
-      const stay = allStays.find(s => s.id === stayId);
-      if (!stay || stay.profile_id !== currentUser.id) return;
-
-      if (stay.house_id && stay.house_id !== document.getElementById("house-select").value) {
-        document.getElementById("house-select").value = stay.house_id;
-        const house = getSelectedHouse();
-        if (house) {
-          document.getElementById("meals-section").classList.toggle("hidden", !house.has_meals);
-          renderRoomsBox(house.id);
-        }
-      }
-
-      editingStayId = stay.id;
-      document.getElementById("stay-form-title").textContent = "Modifier le séjour";
-      document.getElementById("stay-submit-btn").textContent = "Enregistrer les modifications";
-
-      document.getElementById("start-date").value = stay.start_date;
-      document.getElementById("end-date").value = stay.end_date;
-      document.getElementById("stay-notes").value = stay.notes || "";
-
-      const selectedAttendeeIds = (stay.stay_attendees || []).map(a => a.household_member_id).filter(Boolean);
-      renderAttendeesBox(selectedAttendeeIds);
-
-      const selectedRoomIds = new Set((stay.stay_rooms || []).map(r => r.room_id));
-      document.querySelectorAll(".room-cb").forEach(cb => {
-        cb.checked = selectedRoomIds.has(cb.value);
-      });
-
-      refreshMealsGrid(stay.stay_meals || []);
-      switchTab("calendar");
-      toggleReservationForm(true);
-      document.getElementById("stay-form-card").scrollIntoView({ behavior: "smooth" });
-    }
-
-    function cancelEditStay(resetUi = true) {
-      editingStayId = null;
-      document.getElementById("stay-form-title").textContent = "Nouvelle réservation";
-      document.getElementById("stay-submit-btn").textContent = "Enregistrer le séjour";
-      if (resetUi) {
-        document.getElementById("stay-form").reset();
-        renderAttendeesBox();
-        refreshMealsGrid();
-      }
-      toggleReservationForm(false);
-    }
-
-    async function saveStay(e) {
-      e.preventDefault();
-      const house = getSelectedHouse();
-      const start_date = document.getElementById("start-date").value;
-      const end_date = document.getElementById("end-date").value;
-      const notes = document.getElementById("stay-notes").value.trim() || null;
-
-      if (!start_date || !end_date) {
-        return showMsg("Merci de renseigner une date d'arrivée et une date de départ.", true);
-      }
-      if (end_date < start_date) {
-        return showMsg("La date de départ doit être postérieure ou égale à la date d'arrivée.", true);
-      }
-
-      const selectedAttendees = [...document.querySelectorAll(".attendee-cb:checked")];
-      if (!selectedAttendees.length) {
-        return showMsg("Merci de sélectionner au moins une personne présente sur ce séjour.", true);
-      }
-
-      const selectedRooms = [...document.querySelectorAll(".room-cb:checked")].map(el => el.value);
-      if (!selectedRooms.length) {
-        return showMsg("Sélectionne au moins une chambre pour ce séjour.", true);
-      }
-
-      const attendeesCount = selectedAttendees.length || 1;
-      let stayId = editingStayId;
-
-      if (editingStayId) {
-        const { error: updErr } = await sb.from("stays")
-          .update({ house_id: house.id, start_date, end_date, notes })
-          .eq("id", editingStayId);
-        if (updErr) return showMsg(updErr.message, true);
-
-        await sb.from("stay_rooms").delete().eq("stay_id", editingStayId);
-        const { error: roomsErr } = await sb.from("stay_rooms").insert(
-          selectedRooms.map(room_id => ({ stay_id: editingStayId, room_id }))
-        );
-        if (roomsErr) {
-          await loadAllStays();
-          return showMsg(roomsErr.message, true);
-        }
-
-        await sb.from("stay_attendees").delete().eq("stay_id", editingStayId);
-        await sb.from("stay_meals").delete().eq("stay_id", editingStayId);
-      } else {
-        const { data: stay, error: stayErr } = await sb.from("stays").insert({
-          house_id: house.id,
-          profile_id: currentUser.id,
-          start_date,
-          end_date,
-          notes
-        }).select().single();
-
-        if (stayErr) return showMsg(stayErr.message, true);
-        stayId = stay.id;
-
-        const { error: roomsErr } = await sb.from("stay_rooms").insert(
-          selectedRooms.map(room_id => ({ stay_id: stayId, room_id }))
-        );
-
-        if (roomsErr) {
-          await sb.from("stays").delete().eq("id", stayId);
-          return showMsg(roomsErr.message, true);
-        }
-      }
-
-      const attendees = selectedAttendees.map(el => ({
-        stay_id: stayId,
-        household_member_id: el.value,
-        attendee_name: el.dataset.name,
-        member_type: el.dataset.type
-      }));
-      if (attendees.length) {
-        await sb.from("stay_attendees").insert(attendees);
-      }
-
-      if (house.has_meals) {
-        const mealRows = [...document.querySelectorAll("#meals-box tbody tr")].map(tr => ({
-          stay_id: stayId,
-          meal_date: tr.dataset.mealDate,
-          lunch_count: tr.querySelector(".meal-lu").checked ? attendeesCount : 0,
-          dinner_count: tr.querySelector(".meal-di").checked ? attendeesCount : 0
-        }));
-        if (mealRows.length) {
-          await sb.from("stay_meals").insert(mealRows);
-        }
-      }
-
-      const wasEditing = Boolean(editingStayId);
-      cancelEditStay(true);
-      showMsg(wasEditing ? "Séjour mis à jour !" : "Séjour enregistré !");
-      await loadAllStays();
-    }
-
-    async function loadAllStays() {
-      const { data, error } = await sb
+      const { data: uStays } = await supabaseClient
         .from("stays")
-        .select("*, houses(id, name, has_meals), profiles(account_name), stay_attendees(*), stay_rooms(room_id, rooms(name)), stay_meals(*)")
-        .order("start_date", { ascending: true });
-
-      if (error) return showMsg(error.message, true);
-      allStays = (data || []).map(stay => ({
-        ...stay,
-        stay_meals: normalizeStayMealsForParis(stay)
-      }));
-      const selectedHouseId = document.getElementById("house-select").value;
-      houseStays = allStays.filter(s => s.house_id === selectedHouseId);
-      renderMyStays();
-      renderPlanning();
-      if (selectedPlanningDate) renderPlanningDayPopover();
+        .select(`
+          *,
+          houses(id, name, has_meals),
+          profiles(id, account_name),
+          stay_attendees(*),
+          stay_meals(*)
+        `)
+        .eq("user_id", currentUser.id)
+        .order("start_date", { ascending: false });
+      myStays = uStays || [];
     }
 
-    async function deleteStay(event, stayId) {
-      event.stopPropagation();
-      const { error } = await sb.from("stays").delete().eq("id", stayId);
-      if (error) return showMsg(error.message, true);
-      if (editingStayId === stayId) cancelEditStay(true);
-      await loadAllStays();
-    }
-
-    function renderStayCardHtml(s) {
-      const isMine = s.profile_id === currentUser.id;
-      const hClass = getHouseVisualClass(s.house_id);
-      const roomNames = (s.stay_rooms || []).map(x => x.rooms?.name).filter(Boolean).join(", ");
-      const people = (s.stay_attendees || []).map(a => a.attendee_name).join(", ");
-      const mealsSummary = (s.stay_meals || [])
-        .sort((a, b) => a.meal_date.localeCompare(b.meal_date))
-        .map(m => {
-          const labels = [];
-          if (m.lunch_count > 0) labels.push("Déj");
-          if (m.dinner_count > 0) labels.push("Dîn");
-          return labels.length ? `${formatDateFr(m.meal_date)} (${labels.join(", ")})` : "";
-        })
-        .filter(Boolean)
-        .join(" • ");
-
-      return `
-        <div class="stay-item ${hClass} ${isMine ? "editable" : ""}" ${isMine ? `onclick="startEditStay('${s.id}')"` : ""}>
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
-            <div>
-              <strong>${formatDateFr(s.start_date)} → ${formatDateFr(s.end_date)}</strong>
-            </div>
-            ${isMine
-              ? `<div style="display:flex;gap:6px;">
-                   <button type="button" class="secondary small" onclick="event.stopPropagation();startEditStay('${s.id}')">Modifier</button>
-                   <button type="button" class="danger small" onclick="deleteStay(event, '${s.id}')">Supprimer</button>
-                 </div>`
-              : ""}
-          </div>
-          <div style="margin-top:7px;font-size:0.88rem;"><strong>Chambres :</strong> ${escapeHtml(roomNames || "-")}</div>
-          <div style="font-size:0.88rem;"><strong>Participants :</strong> ${escapeHtml(people || "-")}</div>
-          ${mealsSummary ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;"><strong>Repas :</strong> ${escapeHtml(mealsSummary)}</div>` : ""}
-          ${s.notes ? `<div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">Note : ${escapeHtml(s.notes)}</div>` : ""}
-        </div>
-      `;
-    }
-
-    function getHouseVisualClass(houseId) {
-      const idx = houses.findIndex(h => h.id === houseId);
-      return idx <= 0 ? "house-a" : "house-b";
-    }
-
-    function renderMyStays() {
-      const box = document.getElementById("stays-list");
-      const mine = allStays.filter(s => s.profile_id === currentUser.id);
-      if (!mine.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);'>Vous n'avez aucun séjour enregistré pour l'instant.</p>";
-        return;
-      }
-
-      const fresneyHouse = houses.find(h => h.name.toLowerCase().includes("fresney"));
-      const notreDameHouse = houses.find(h => h.name.toLowerCase().includes("notre") || h.name.toLowerCase().includes("pré") || h.name.toLowerCase().includes("pre"));
-
-      const fresneyStays = fresneyHouse
-        ? mine.filter(s => s.house_id === fresneyHouse.id)
-        : mine.filter(s => (s.houses?.name || "").toLowerCase().includes("fresney"));
-
-      const notreDameStays = notreDameHouse
-        ? mine.filter(s => s.house_id === notreDameHouse.id)
-        : mine.filter(s => !fresneyStays.includes(s));
-
-      box.innerHTML = `
-        <div class="my-stays-grid">
-          <div class="house-column">
-            <h3 class="house-column-header fresney">${escapeHtml(fresneyHouse?.name || "Fresney")}</h3>
-            ${fresneyStays.length
-              ? fresneyStays.map(renderStayCardHtml).join("")
-              : "<p style='color:var(--text-muted);font-size:0.88rem;margin:0;'>Aucun séjour enregistré.</p>"}
-          </div>
-          <div class="house-column">
-            <h3 class="house-column-header notre-dame">${escapeHtml(notreDameHouse?.name || "Notre-Dame-du-Pré")}</h3>
-            ${notreDameStays.length
-              ? notreDameStays.map(renderStayCardHtml).join("")
-              : "<p style='color:var(--text-muted);font-size:0.88rem;margin:0;'>Aucun séjour enregistré.</p>"}
-          </div>
-        </div>
-      `;
-    }
-
-    function openStaySummaryModal(event, stayId) {
-      event.stopPropagation();
+    function changeMonth(delta) {
       closeDayPopover();
-      const stay = allStays.find(s => s.id === stayId);
-      if (!stay) return;
-
-      const houseName = stay.houses?.name || houses.find(h => h.id === stay.house_id)?.name || "Maison";
-      const accountName = stay.profiles?.account_name || "Compte";
-      const roomNames = (stay.stay_rooms || []).map(x => x.rooms?.name).filter(Boolean).join(", ");
-      const people = (stay.stay_attendees || []).map(a => a.attendee_name).filter(Boolean).join(", ");
-      const mealsLines = (stay.stay_meals || [])
-        .sort((a, b) => a.meal_date.localeCompare(b.meal_date))
-        .map(m => {
-          const labels = [];
-          if (m.lunch_count > 0) labels.push("Déjeuner");
-          if (m.dinner_count > 0) labels.push("Dîner");
-          return `<li>${escapeHtml(formatDateFr(m.meal_date))} : ${escapeHtml(labels.length ? labels.join(" & ") : "Aucun repas")}</li>`;
-        })
-        .join("");
-
-      document.getElementById("stay-summary-body").innerHTML = `
-        <div style="margin-bottom:8px;">
-          <span class="badge account">${escapeHtml(accountName)}</span>
-          <span class="badge account">${escapeHtml(houseName)}</span>
-        </div>
-        <div style="margin-bottom:6px;"><strong>Période :</strong> ${escapeHtml(formatDateFr(stay.start_date))} → ${escapeHtml(formatDateFr(stay.end_date))}</div>
-        <div style="margin-bottom:6px;"><strong>Personnes :</strong> ${escapeHtml(people || "-")}</div>
-        <div style="margin-bottom:6px;"><strong>Chambres :</strong> ${escapeHtml(roomNames || "-")}</div>
-        ${mealsLines ? `<div style="margin-bottom:6px;"><strong>Repas :</strong><ul style="margin:4px 0 0 18px;padding:0;">${mealsLines}</ul></div>` : ""}
-        ${stay.notes ? `<div style="margin-top:8px;color:var(--text-muted);"><strong>Note :</strong> ${escapeHtml(stay.notes)}</div>` : ""}
-      `;
-      document.getElementById("stay-summary-modal").classList.remove("hidden");
+      currentCalendarDate = new Date(
+        currentCalendarDate.getFullYear(),
+        currentCalendarDate.getMonth() + delta,
+        1
+      );
+      renderCalendar();
     }
 
-    function closeStaySummaryModal() {
-      document.getElementById("stay-summary-modal").classList.add("hidden");
-    }
-
-    function shiftPlanningMonths(delta) {
+    function goToCurrentMonth() {
       closeDayPopover();
-      planningMonthOffset += delta;
-      renderPlanning();
-    }
-
-    function resetPlanningMonths() {
-      closeDayPopover();
-      planningMonthOffset = 0;
-      planningMonthsCount = 6;
-      renderPlanning();
-    }
-
-    function showMorePlanningMonths() {
-      closeDayPopover();
-      planningMonthsCount += 6;
-      renderPlanning();
-    }
-
-    function toIsoDate(year, monthIndex, day) {
-      const m = String(monthIndex + 1).padStart(2, "0");
-      const d = String(day).padStart(2, "0");
-      return `${year}-${m}-${d}`;
-    }
-
-    function resolveClickedDayIso(event, fallbackIso = null) {
-      const directCell = event.target.closest?.(".week-day-cell.clickable");
-      if (directCell?.dataset?.date) {
-        return directCell.dataset.date;
-      }
-
-      const barEl = event.target.closest?.(".stay-bar-segment");
-      if (barEl) {
-        const weekBlock = barEl.closest(".week-block");
-        if (weekBlock) {
-          const prevPointerEvents = barEl.style.pointerEvents;
-          barEl.style.pointerEvents = "none";
-          const under = document.elementFromPoint(event.clientX, event.clientY);
-          barEl.style.pointerEvents = prevPointerEvents;
-          const cellUnder = under?.closest?.(".week-day-cell.clickable");
-          if (cellUnder?.dataset?.date) {
-            return cellUnder.dataset.date;
-          }
-          const cells = [...weekBlock.querySelectorAll(".week-day-cell.clickable")];
-          for (const c of cells) {
-            const r = c.getBoundingClientRect();
-            if (event.clientX >= r.left && event.clientX <= r.right && c.dataset.date) {
-              return c.dataset.date;
-            }
-          }
-        }
-      }
-
-      return fallbackIso;
-    }
-
-    function renderPlanning() {
-      const grid = document.getElementById("planning-grid");
-      const todayIso = getParisTodayIso();
-      const [ty, tm] = todayIso.split("-").map(Number);
-      const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-      const htmlMonths = [];
-
-      for (let i = 0; i < planningMonthsCount; i++) {
-        const d = new Date(Date.UTC(ty, tm - 1 + planningMonthOffset + i, 1, 12, 0, 0));
-        const year = d.getUTCFullYear();
-        const month = d.getUTCMonth();
-        const monthLabel = d.toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: PARIS_TZ });
-        const firstWeekday = (d.getUTCDay() + 6) % 7;
-        const daysInMonth = new Date(Date.UTC(year, month + 1, 0, 12, 0, 0)).getUTCDate();
-
-        const weeks = [];
-        let currentWeek = new Array(7).fill(null);
-        let col = firstWeekday;
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          currentWeek[col] = toIsoDate(year, month, day);
-          col++;
-          if (col === 7) {
-            weeks.push(currentWeek);
-            currentWeek = new Array(7).fill(null);
-            col = 0;
-          }
-        }
-        if (currentWeek.some(Boolean)) {
-          weeks.push(currentWeek);
-        }
-
-        const weeksHtml = weeks.map(week => {
-          const validDays = week.filter(Boolean);
-          const weekStartIso = validDays[0];
-          const weekEndIso = validDays[validDays.length - 1];
-
-          const weekStays = houseStays.filter(s => s.start_date <= weekEndIso && s.end_date >= weekStartIso);
-          const lanesCount = Math.max(1, weekStays.length);
-          const extraLaneSpace = lanesCount > 1 ? (lanesCount - 1) * 23 : 0;
-
-          const cellsHtml = week.map(iso => {
-            if (!iso) {
-              return `<div class="week-day-cell empty" style="padding-bottom:${26 + extraLaneSpace}px;"></div>`;
-            }
-            const dayNum = Number(iso.split("-")[2]);
-            const isSelected = selectedPlanningDate === iso;
-            return `
-              <div class="week-day-cell clickable ${iso === todayIso ? "today" : ""} ${isSelected ? "selected-day" : ""}" data-date="${iso}" style="padding-bottom:${26 + extraLaneSpace}px;" onclick="selectPlanningDay(event, '${iso}')">
-                <div class="cal-day-num">${dayNum}</div>
-              </div>
-            `;
-          }).join("");
-
-          const lanesHtml = weekStays.map(stay => {
-            const householdKey = stay.profile_id || stay.profiles?.account_name || stay.id;
-            const householdName = stay.profiles?.account_name || "Réservé";
-            const palette = getHouseholdColor(householdKey);
-
-            let startCol = -1;
-            let endCol = -1;
-            for (let c = 0; c < 7; c++) {
-              const dayIso = week[c];
-              if (dayIso && stay.start_date <= dayIso && stay.end_date >= dayIso) {
-                if (startCol === -1) startCol = c;
-                endCol = c;
-              }
-            }
-            if (startCol === -1) return "";
-
-            const isActualStart = stay.start_date >= weekStartIso;
-            const isActualEnd = stay.end_date <= weekEndIso;
-            const showNameHere = stay.start_date >= weekStartIso && stay.start_date <= weekEndIso;
-            const fallbackDayIso = week[startCol];
-
-            return `
-              <div class="week-bar-lane">
-                <div
-                  class="stay-bar-segment ${isActualStart ? "start-cap" : ""} ${isActualEnd ? "end-cap" : ""}"
-                  style="grid-column:${startCol + 1} / ${endCol + 2};background:${palette.bg};color:${palette.text};"
-                  onclick="selectPlanningDay(event, '${fallbackDayIso}')"
-                >${showNameHere ? `<span class="stay-bar-name" title="Voir le récapitulatif du séjour" onclick="openStaySummaryModal(event, '${stay.id}')">${escapeHtml(householdName)}</span>` : ""}</div>
-              </div>
-            `;
-          }).join("");
-
-          return `
-            <div class="week-block">
-              <div class="week-days-grid">${cellsHtml}</div>
-              <div class="week-bars-overlay">${lanesHtml}</div>
-            </div>
-          `;
-        }).join("");
-
-        htmlMonths.push(`
-          <div class="month-card">
-            <div class="month-title">${escapeHtml(monthLabel)}</div>
-            <div class="cal-weekdays">${weekdays.map(w => `<div>${w}</div>`).join("")}</div>
-            <div class="month-weeks">${weeksHtml}</div>
-          </div>
-        `);
-      }
-
-      grid.innerHTML = htmlMonths.join("");
+      currentCalendarDate = getParisTodayDate();
+      renderCalendar();
     }
 
     function closeDayPopover() {
       selectedPlanningDate = null;
-      lastClickCoords = null;
       const pop = document.getElementById("planning-day-popover");
-      pop.classList.add("hidden");
-      pop.innerHTML = "";
-      document.querySelectorAll(".week-day-cell.selected-day").forEach(el => el.classList.remove("selected-day"));
+      if (pop) pop.classList.add("hidden");
+      document.querySelectorAll(".cal-day.selected-day").forEach(el => el.classList.remove("selected-day"));
     }
 
-    function selectPlanningDay(event, fallbackIsoDate) {
-      event.stopPropagation();
-      const isoDate = resolveClickedDayIso(event, fallbackIsoDate);
-      if (!isoDate) return;
-
+    function toggleDayPopover(isoDate, cellEl) {
       if (selectedPlanningDate === isoDate) {
         closeDayPopover();
         return;
       }
+      closeDayPopover();
       selectedPlanningDate = isoDate;
-      const targetCell = document.querySelector(`.week-day-cell.clickable[data-date="${isoDate}"]`);
-      const rect = targetCell ? targetCell.getBoundingClientRect() : null;
-      lastClickCoords = rect
-        ? { cellRight: rect.right, cellLeft: rect.left, cellTop: rect.top }
-        : { cellRight: event.clientX + 12, cellLeft: event.clientX - 12, cellTop: event.clientY };
-      renderPlanning();
+      if (cellEl) cellEl.classList.add("selected-day");
       renderPlanningDayPopover();
+    }
+
+    function toggleHouseholdRecapGroup(btn) {
+      const list = btn.nextElementSibling;
+      const arrow = btn.querySelector(".household-arrow");
+      if (!list) return;
+      const willOpen = list.classList.contains("hidden");
+      list.classList.toggle("hidden", !willOpen);
+      if (arrow) arrow.textContent = willOpen ? "▾" : "▸";
+    }
+
+    function renderHouseholdRecapGroups(groupsByHousehold, emptyLabel = "Personne") {
+      const entries = [...groupsByHousehold.entries()];
+      if (!entries.length) {
+        return `<div style="color:var(--text-muted);font-size:0.86rem;">${escapeHtml(emptyLabel)}</div>`;
+      }
+      return entries.map(([householdName, members]) => `
+        <div class="household-group-box">
+          <button type="button" class="household-group-toggle" onclick="toggleHouseholdRecapGroup(this)">
+            <span>${escapeHtml(householdName)}</span>
+            <span class="household-arrow">▸</span>
+          </button>
+          <ul class="household-members-list hidden">
+            ${members.length
+              ? members.map(m => `<li>${escapeHtml(m)}</li>`).join("")
+              : `<li>${escapeHtml(emptyLabel)}</li>`}
+          </ul>
+        </div>
+      `).join("");
     }
 
     function renderPlanningDayPopover() {
@@ -1733,26 +1180,58 @@
       const house = getSelectedHouse();
       const dayStays = houseStays.filter(s => s.start_date <= selectedPlanningDate && s.end_date >= selectedPlanningDate);
 
-      const presenceNames = [];
-      const lunchNames = [];
-      const dinnerNames = [];
+      let adultCount = 0;
+      let childCount = 0;
+      let babyCount = 0;
+
+      const presenceByHousehold = new Map();
+      const lunchByHousehold = new Map();
+      const dinnerByHousehold = new Map();
+
+      function addMemberToMap(map, householdName, personName) {
+        if (!map.has(householdName)) {
+          map.set(householdName, []);
+        }
+        const list = map.get(householdName);
+        if (!list.includes(personName)) {
+          list.push(personName);
+        }
+      }
 
       dayStays.forEach(s => {
-        const account = s.profiles?.account_name || "Compte";
-        const peopleList = (s.stay_attendees || []).map(a => a.attendee_name).filter(Boolean);
-        const members = peopleList.length ? peopleList : [account];
+        const householdName = s.profiles?.account_name || "Compte";
+        const attendees = s.stay_attendees || [];
 
-        members.forEach(person => {
-          presenceNames.push(person);
-        });
+        if (!presenceByHousehold.has(householdName)) {
+          presenceByHousehold.set(householdName, []);
+        }
+
+        if (attendees.length) {
+          attendees.forEach(a => {
+            if (a.member_type === "child") childCount += 1;
+            else if (a.member_type === "baby") babyCount += 1;
+            else adultCount += 1;
+
+            if (a.attendee_name) {
+              addMemberToMap(presenceByHousehold, householdName, a.attendee_name);
+            }
+          });
+        } else {
+          adultCount += 1;
+          addMemberToMap(presenceByHousehold, householdName, householdName);
+        }
 
         if (house?.has_meals) {
           const mealRow = (s.stay_meals || []).find(m => m.meal_date === selectedPlanningDate);
+          const namesForMeals = attendees.length
+            ? attendees.map(a => a.attendee_name).filter(Boolean)
+            : [householdName];
+
           if (mealRow && mealRow.lunch_count > 0) {
-            members.forEach(person => lunchNames.push(person));
+            namesForMeals.forEach(n => addMemberToMap(lunchByHousehold, householdName, n));
           }
           if (mealRow && mealRow.dinner_count > 0) {
-            members.forEach(person => dinnerNames.push(person));
+            namesForMeals.forEach(n => addMemberToMap(dinnerByHousehold, householdName, n));
           }
         }
       });
@@ -1760,30 +1239,35 @@
       const presenceSectionHtml = `
         <div class="day-subcard-presence">
           <div class="day-subcard-title">Présences</div>
-          <ul class="day-popover-list">
-            ${presenceNames.length
-              ? presenceNames.map(name => `<li>${escapeHtml(name)}</li>`).join("")
-              : `<li style="color:#64748b;">Personne</li>`}
-          </ul>
+          <div class="day-counts-bar">
+            <span class="day-count-pill">Adultes : ${adultCount}</span>
+            <span class="day-count-pill">Enfants : ${childCount}</span>
+            <span class="day-count-pill">Bébés : ${babyCount}</span>
+          </div>
+          ${renderHouseholdRecapGroups(presenceByHousehold, "Aucune personne")}
         </div>
       `;
 
       let mealsSectionHtml = "";
       if (house?.has_meals) {
-        const lunchBlock = lunchNames.length
-          ? lunchNames.map(name => `<li>${escapeHtml(name)}</li>`).join("")
-          : `<li style="color:#64748b;">Personne</li>`;
-        const dinnerBlock = dinnerNames.length
-          ? dinnerNames.map(name => `<li>${escapeHtml(name)}</li>`).join("")
-          : `<li style="color:#64748b;">Personne</li>`;
-
         mealsSectionHtml = `
           <div class="day-subcard-meals">
             <div class="day-subcard-title">Repas</div>
-            <div style="font-weight:700;font-size:0.81rem;color:#334155;margin-top:2px;">Déjeuner</div>
-            <ul class="day-popover-list">${lunchBlock}</ul>
-            <div style="font-weight:700;font-size:0.81rem;color:#334155;margin-top:6px;">Dîner</div>
-            <ul class="day-popover-list">${dinnerBlock}</ul>
+            <div class="meal-slot-block" style="margin-top:0;padding-top:0;border-top:none;">
+              <div class="meal-slot-title">Déjeuner</div>
+              ${renderHouseholdRecapGroups(lunchByHousehold, "Aucun participant")}
+            </div>
+            <div class="meal-slot-block">
+              <div class="meal-slot-title">Dîner</div>
+              ${renderHouseholdRecapGroups(dinnerByHousehold, "Aucun participant")}
+            </div>
+          </div>
+        `;
+      } else {
+        mealsSectionHtml = `
+          <div class="day-subcard-meals">
+            <div class="day-subcard-title">Repas</div>
+            <div style="color:var(--text-muted);font-size:0.86rem;">Pas de gestion des repas pour cette maison.</div>
           </div>
         `;
       }
@@ -1791,54 +1275,505 @@
       pop.innerHTML = `
         <div class="day-popover-header">
           <span>${escapeHtml(formatDayLabelShort(selectedPlanningDate))}</span>
-          <button type="button" class="day-popover-close" onclick="closeDayPopover()">✕</button>
+          <button type="button" class="day-popover-close" onclick="closeDayPopover()">✕ Fermer</button>
         </div>
-        ${presenceSectionHtml}
-        ${mealsSectionHtml}
+        <div class="day-recap-columns">
+          ${presenceSectionHtml}
+          ${mealsSectionHtml}
+        </div>
       `;
 
+      pop.style.left = "";
+      pop.style.top = "";
       pop.classList.remove("hidden");
-      const popWidth = Math.min(300, window.innerWidth - 24);
-      const popHeight = pop.offsetHeight || 200;
-      const anchorX = lastClickCoords?.cellRight ?? window.innerWidth / 2;
-      const anchorY = lastClickCoords?.cellTop ?? 120;
-
-      let left = anchorX + 10;
-      if (left + popWidth > window.innerWidth - 12) {
-        left = (lastClickCoords?.cellLeft ?? window.innerWidth / 2) - popWidth - 10;
-      }
-      if (left < 12) {
-        left = Math.max(12, (window.innerWidth - popWidth) / 2);
-      }
-
-      let top = anchorY - 8;
-      if (top + popHeight > window.innerHeight - 12) {
-        top = window.innerHeight - popHeight - 12;
-      }
-      if (top < 64) {
-        top = 64;
-      }
-
-      pop.style.left = `${left}px`;
-      pop.style.top = `${top}px`;
     }
 
     document.addEventListener("click", (e) => {
       const pop = document.getElementById("planning-day-popover");
-      if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !e.target.closest(".week-day-cell.clickable") && !e.target.closest(".stay-bar-segment")) {
+      if (!pop || pop.classList.contains("hidden")) return;
+      if (!pop.contains(e.target) && !e.target.closest(".cal-day")) {
         closeDayPopover();
       }
     });
 
-    sb.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) initApp(session.user);
-      else {
-        currentUser = null;
-        document.getElementById("auth-section").classList.remove("hidden");
-        document.getElementById("app-section").classList.add("hidden");
-        document.getElementById("user-bar").classList.add("hidden");
+    function renderCalendar() {
+      const year = currentCalendarDate.getFullYear();
+      const month = currentCalendarDate.getMonth();
+      const monthLabel = new Intl.DateTimeFormat("fr-FR", {
+        timeZone: APP_TIMEZONE,
+        month: "long",
+        year: "numeric"
+      }).format(new Date(year, month, 1));
+      document.getElementById("calendar-month-title").textContent =
+        monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
+
+      const firstOfMonth = new Date(year, month, 1);
+      const mondayOffset = (firstOfMonth.getDay() + 6) % 7;
+      const gridStart = addDays(firstOfMonth, -mondayOffset);
+      const todayIso = toIsoDate(getParisTodayDate());
+      const dows = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+
+      let html = `<div class="calendar-grid">`;
+      html += dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+
+      for (let i = 0; i < 42; i++) {
+        const dayDate = addDays(gridStart, i);
+        const iso = toIsoDate(dayDate);
+        const inMonth = dayDate.getMonth() === month;
+        const isToday = iso === todayIso;
+        const isSelected = iso === selectedPlanningDate;
+
+        const dayStays = houseStays.filter(s => s.start_date <= iso && s.end_date >= iso);
+        const peopleCount = dayStays.reduce((acc, s) => {
+          const c = (s.stay_attendees || []).length;
+          return acc + (c > 0 ? c : 1);
+        }, 0);
+
+        const pillsHtml = dayStays.map(s => {
+          const isMine = s.user_id === currentUser.id;
+          const accountName = s.profiles?.account_name || "Compte";
+          const attendees = (s.stay_attendees || []).map(a => a.attendee_name).filter(Boolean);
+          const label = attendees.length ? `${accountName} (${attendees.join(", ")})` : accountName;
+          const contLeft = s.start_date < iso && i % 7 !== 0;
+          const contRight = s.end_date > iso && i % 7 !== 6;
+          const cls = [
+            "stay-pill",
+            isMine ? "mine" : "other",
+            contLeft ? "cont-left" : "",
+            contRight ? "cont-right" : ""
+          ].filter(Boolean).join(" ");
+
+          return `
+            <button
+              type="button"
+              class="${cls}"
+              title="${escapeHtml(label)}"
+              onclick="event.stopPropagation(); openStayModal('${s.id}')"
+            >
+              ${escapeHtml(label)}
+            </button>
+          `;
+        }).join("");
+
+        html += `
+          <div
+            class="cal-day ${inMonth ? "" : "other-month"} ${isToday ? "today" : ""} ${isSelected ? "selected-day" : ""}"
+            onclick="toggleDayPopover('${iso}', this)"
+          >
+            <div class="cal-day-top">
+              <span>${dayDate.getDate()}</span>
+              ${peopleCount > 0 ? `<span class="cal-day-badge">${peopleCount} pers.</span>` : ""}
+            </div>
+            <div class="cal-events">${pillsHtml}</div>
+          </div>
+        `;
       }
-    });
+
+      html += `</div>`;
+      document.getElementById("calendar-container").innerHTML = html;
+    }
+
+    function findStayById(stayId) {
+      return houseStays.find(s => String(s.id) === String(stayId))
+        || myStays.find(s => String(s.id) === String(stayId))
+        || null;
+    }
+
+    function openStayModal(stayId) {
+      closeDayPopover();
+      const stay = findStayById(stayId);
+      if (!stay) return;
+
+      const houseName = stay.houses?.name || getSelectedHouse()?.name || "Maison";
+      const hasMeals = Boolean(stay.houses?.has_meals ?? getSelectedHouse()?.has_meals);
+      const accountName = stay.profiles?.account_name || "Compte";
+      const attendees = stay.stay_attendees || [];
+      const meals = [...(stay.stay_meals || [])].sort((a, b) => a.meal_date.localeCompare(b.meal_date));
+      const isOwner = stay.user_id === currentUser.id;
+
+      document.getElementById("modal-stay-title").textContent = `${accountName} — ${houseName}`;
+
+      const attendeesHtml = attendees.length
+        ? attendees.map(a => `<span class="badge" style="margin-right:6px;">${escapeHtml(a.attendee_name)} (${escapeHtml(formatMemberType(a.member_type))})</span>`).join("")
+        : `<span class="muted">${escapeHtml(accountName)}</span>`;
+
+      let mealsHtml = "";
+      if (hasMeals) {
+        if (meals.length) {
+          mealsHtml = `
+            <div class="detail-block">
+              <div class="detail-label">Repas prévus</div>
+              <table class="meals-table" style="margin-top:4px;">
+                <thead>
+                  <tr><th>Jour</th><th>Déjeuner</th><th>Dîner</th></tr>
+                </thead>
+                <tbody>
+                  ${meals.map(m => `
+                    <tr>
+                      <td>${escapeHtml(formatDayLabelShort(m.meal_date))}</td>
+                      <td>${m.lunch_count}</td>
+                      <td>${m.dinner_count}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          mealsHtml = `<div class="detail-block"><div class="detail-label">Repas prévus</div><span class="muted">Aucun repas renseigné.</span></div>`;
+        }
+      }
+
+      document.getElementById("modal-stay-body").innerHTML = `
+        <div class="detail-block">
+          <div class="detail-label">Dates</div>
+          <div>Du <strong>${formatDateFr(stay.start_date)}</strong> au <strong>${formatDateFr(stay.end_date)}</strong></div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Chambre / espace</div>
+          <div>${stay.room_name ? escapeHtml(stay.room_name) : `<span class="muted">Non précisée</span>`}</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-label">Participants</div>
+          <div>${attendeesHtml}</div>
+        </div>
+        ${mealsHtml}
+        <div class="detail-block">
+          <div class="detail-label">Notes</div>
+          <div>${stay.notes ? escapeHtml(stay.notes) : `<span class="muted">Aucune note</span>`}</div>
+        </div>
+      `;
+
+      const actionsEl = document.getElementById("modal-stay-actions");
+      if (isOwner) {
+        actionsEl.innerHTML = `
+          <button type="button" class="violet-btn" onclick="startEditStayFromModal('${stay.id}')">Modifier ce séjour</button>
+          <button type="button" class="danger" onclick="deleteStayFromModal('${stay.id}')">Supprimer</button>
+          <button type="button" class="secondary" onclick="closeStayModal()">Fermer</button>
+        `;
+      } else {
+        actionsEl.innerHTML = `<button type="button" class="secondary" onclick="closeStayModal()">Fermer</button>`;
+      }
+
+      document.getElementById("stay-detail-modal").classList.remove("hidden");
+    }
+
+    function closeStayModal() {
+      document.getElementById("stay-detail-modal").classList.add("hidden");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "stay-detail-modal") closeStayModal();
+    }
+
+    function startEditStayFromModal(stayId) {
+      closeStayModal();
+      startEditStay(stayId);
+    }
+
+    async function deleteStayFromModal(stayId) {
+      closeStayModal();
+      await handleDeleteStay(stayId);
+    }
+
+    function onStayFormContextChange() {
+      renderStayFormDynamicSections(getExistingMealMapFromDom());
+    }
+
+    function onStayDatesOrMembersChange() {
+      renderStayFormDynamicSections(getExistingMealMapFromDom());
+    }
+
+    function getCheckedMembers() {
+      const checked = [];
+      document.querySelectorAll(".stay-member-checkbox:checked").forEach(cb => {
+        checked.push({
+          name: cb.dataset.name,
+          member_type: cb.dataset.memberType || "adult"
+        });
+      });
+      if (!checked.length && currentProfile?.account_name) {
+        checked.push({ name: currentProfile.account_name, member_type: "adult" });
+      }
+      return checked;
+    }
+
+    function getExistingMealMapFromDom() {
+      const map = {};
+      document.querySelectorAll("tr[data-meal-date]").forEach(tr => {
+        const d = tr.dataset.mealDate;
+        const lunch = Number(tr.querySelector(".meal-lunch-input")?.value || 0);
+        const dinner = Number(tr.querySelector(".meal-dinner-input")?.value || 0);
+        map[d] = { lunch_count: lunch, dinner_count: dinner };
+      });
+      return map;
+    }
+
+    function renderStayFormDynamicSections(presetMealsMap = {}) {
+      const houseId = document.getElementById("stay-house").value || selectedHouseId;
+      const house = houses.find(h => String(h.id) === String(houseId));
+      const checklistWrap = document.getElementById("stay-members-checklist");
+
+      const checkedNames = new Set(
+        presetMealsMap.__checkedNames ||
+        [...document.querySelectorAll(".stay-member-checkbox:checked")].map(el => el.dataset.name)
+      );
+
+      if (!familyMembers.length) {
+        checklistWrap.innerHTML = `<p class="muted">Aucun membre dans « Ma famille » : le nom de ton compte (${escapeHtml(currentProfile?.account_name || "")}) sera utilisé par défaut.</p>`;
+      } else {
+        checklistWrap.innerHTML = `<div class="row">` + familyMembers.map(m => {
+          const isChecked = checkedNames.size ? checkedNames.has(m.name) : true;
+          return `
+            <label class="row" style="font-weight:normal;margin:0;background:var(--bg-elevated);border:1px solid var(--border);padding:6px 10px;border-radius:8px;">
+              <input
+                type="checkbox"
+                class="stay-member-checkbox"
+                data-name="${escapeHtml(m.name)}"
+                data-member-type="${escapeHtml(m.member_type || "adult")}"
+                ${isChecked ? "checked" : ""}
+                onchange="onStayDatesOrMembersChange()"
+              />
+              <span>${escapeHtml(m.name)} <span class="muted" style="font-size:0.78rem;">(${escapeHtml(formatMemberType(m.member_type))})</span></span>
+            </label>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      const mealsSection = document.getElementById("stay-meals-section");
+      const mealsTableWrap = document.getElementById("stay-meals-table-wrap");
+      if (!house?.has_meals) {
+        mealsSection.classList.add("hidden");
+        mealsTableWrap.innerHTML = "";
+        return;
+      }
+      mealsSection.classList.remove("hidden");
+
+      const startStr = document.getElementById("stay-start").value;
+      const endStr = document.getElementById("stay-end").value;
+      if (!startStr || !endStr || endStr < startStr) {
+        mealsTableWrap.innerHTML = `<p class="muted">Sélectionne une date d'arrivée et de départ pour éditer les repas jour par jour.</p>`;
+        return;
+      }
+
+      const dates = enumerateDates(startStr, endStr);
+      if (dates.length > 62) {
+        mealsTableWrap.innerHTML = `<p class="error">Séjour trop long pour l'édition repas jour par jour (62 jours max).</p>`;
+        return;
+      }
+
+      const defaultCount = getCheckedMembers().length;
+
+      let rowsHtml = dates.map(d => {
+        const existing = presetMealsMap[d];
+        const lunchVal = existing ? existing.lunch_count : defaultCount;
+        const dinnerVal = existing ? existing.dinner_count : defaultCount;
+        return `
+          <tr data-meal-date="${d}">
+            <td>${escapeHtml(formatDayLabelShort(d))}</td>
+            <td><input type="number" min="0" max="99" class="meal-lunch-input" value="${lunchVal}" style="width:76px;" /></td>
+            <td><input type="number" min="0" max="99" class="meal-dinner-input" value="${dinnerVal}" style="width:76px;" /></td>
+          </tr>
+        `;
+      }).join("");
+
+      mealsTableWrap.innerHTML = `
+        <table class="meals-table">
+          <thead>
+            <tr><th>Jour</th><th>Déjeuner</th><th>Dîner</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    async function handleSaveStay(e) {
+      e.preventDefault();
+      const msgEl = document.getElementById("stay-form-message");
+      msgEl.className = "error";
+      msgEl.textContent = "";
+
+      const houseId = document.getElementById("stay-house").value;
+      const roomName = document.getElementById("stay-room").value.trim();
+      const startDate = document.getElementById("stay-start").value;
+      const endDate = document.getElementById("stay-end").value;
+      const notes = document.getElementById("stay-notes").value.trim();
+
+      if (!startDate || !endDate || endDate < startDate) {
+        msgEl.textContent = "La date de départ doit être égale ou postérieure à la date d'arrivée.";
+        return;
+      }
+
+      const house = houses.find(h => String(h.id) === String(houseId));
+      const attendees = getCheckedMembers();
+
+      let stayId = editingStayId;
+
+      if (editingStayId) {
+        const { error: updErr } = await supabaseClient
+          .from("stays")
+          .update({
+            house_id: houseId,
+            room_name: roomName || null,
+            start_date: startDate,
+            end_date: endDate,
+            notes: notes || null
+          })
+          .eq("id", editingStayId)
+          .eq("user_id", currentUser.id);
+
+        if (updErr) {
+          msgEl.textContent = updErr.message;
+          return;
+        }
+
+        await supabaseClient.from("stay_attendees").delete().eq("stay_id", editingStayId);
+        await supabaseClient.from("stay_meals").delete().eq("stay_id", editingStayId);
+      } else {
+        const { data: inserted, error: insErr } = await supabaseClient
+          .from("stays")
+          .insert({
+            user_id: currentUser.id,
+            house_id: houseId,
+            room_name: roomName || null,
+            start_date: startDate,
+            end_date: endDate,
+            notes: notes || null
+          })
+          .select()
+          .single();
+
+        if (insErr) {
+          msgEl.textContent = insErr.message;
+          return;
+        }
+        stayId = inserted.id;
+      }
+
+      if (attendees.length > 0) {
+        const attendeeRows = attendees.map(a => ({
+          stay_id: stayId,
+          attendee_name: a.name,
+          member_type: a.member_type || "adult"
+        }));
+        const { error: attErr } = await supabaseClient.from("stay_attendees").insert(attendeeRows);
+        if (attErr) {
+          msgEl.textContent = attErr.message;
+          return;
+        }
+      }
+
+      if (house?.has_meals) {
+        const mealMap = getExistingMealMapFromDom();
+        const mealRows = enumerateDates(startDate, endDate).map(d => ({
+          stay_id: stayId,
+          meal_date: d,
+          lunch_count: Number(mealMap[d]?.lunch_count ?? attendees.length),
+          dinner_count: Number(mealMap[d]?.dinner_count ?? attendees.length)
+        }));
+        const { error: mealErr } = await supabaseClient.from("stay_meals").insert(mealRows);
+        if (mealErr) {
+          msgEl.textContent = mealErr.message;
+          return;
+        }
+      }
+
+      msgEl.className = "success";
+      msgEl.textContent = editingStayId ? "Séjour modifié !" : "Séjour enregistré !";
+
+      editingStayId = null;
+      document.getElementById("stay-submit-btn").textContent = "Enregistrer le séjour";
+      document.getElementById("stay-cancel-edit-btn").classList.add("hidden");
+      document.getElementById("stay-form").reset();
+      document.getElementById("stay-house").value = houseId;
+      selectedHouseId = houseId;
+
+      await loadAllStaysData();
+      renderHouseSwitch();
+      renderCalendar();
+      renderMyStays();
+      renderStayFormDynamicSections();
+    }
+
+    function startEditStay(stayId) {
+      const stay = myStays.find(s => String(s.id) === String(stayId));
+      if (!stay) return;
+
+      editingStayId = stay.id;
+      switchTab("add-stay");
+
+      document.getElementById("stay-house").value = stay.house_id;
+      document.getElementById("stay-room").value = stay.room_name || "";
+      document.getElementById("stay-start").value = stay.start_date;
+      document.getElementById("stay-end").value = stay.end_date;
+      document.getElementById("stay-notes").value = stay.notes || "";
+      document.getElementById("stay-submit-btn").textContent = "Mettre à jour le séjour";
+      document.getElementById("stay-cancel-edit-btn").classList.remove("hidden");
+      document.getElementById("stay-form-message").textContent = "";
+
+      const presetMealsMap = {
+        __checkedNames: (stay.stay_attendees || []).map(a => a.attendee_name)
+      };
+      (stay.stay_meals || []).forEach(m => {
+        presetMealsMap[m.meal_date] = {
+          lunch_count: m.lunch_count,
+          dinner_count: m.dinner_count
+        };
+      });
+
+      renderStayFormDynamicSections(presetMealsMap);
+    }
+
+    function cancelEditStay() {
+      editingStayId = null;
+      document.getElementById("stay-submit-btn").textContent = "Enregistrer le séjour";
+      document.getElementById("stay-cancel-edit-btn").classList.add("hidden");
+      document.getElementById("stay-form").reset();
+      document.getElementById("stay-house").value = selectedHouseId;
+      document.getElementById("stay-form-message").textContent = "";
+      renderStayFormDynamicSections();
+    }
+
+    async function handleDeleteStay(stayId) {
+      await supabaseClient.from("stays").delete().eq("id", stayId).eq("user_id", currentUser.id);
+      if (String(editingStayId) === String(stayId)) {
+        cancelEditStay();
+      }
+      await loadAllStaysData();
+      renderCalendar();
+      renderMyStays();
+    }
+
+    function renderMyStays() {
+      const wrap = document.getElementById("my-stays-list");
+      if (!myStays.length) {
+        wrap.innerHTML = `<p class="muted">Tu n'as encore enregistré aucun séjour.</p>`;
+        return;
+      }
+
+      wrap.innerHTML = myStays.map(s => {
+        const houseName = s.houses?.name || "Maison";
+        const attendees = (s.stay_attendees || []).map(a => `${a.attendee_name} (${formatMemberType(a.member_type)})`).join(", ") || currentProfile?.account_name || "";
+        return `
+          <div class="stay-item">
+            <div class="row" style="justify-content:space-between;">
+              <div>
+                <span class="badge">${escapeHtml(houseName)}</span>
+                <strong style="margin-left:8px;color:var(--text-violet-strong);">${formatDateFr(s.start_date)} → ${formatDateFr(s.end_date)}</strong>
+                ${s.room_name ? `<span class="muted"> • ${escapeHtml(s.room_name)}</span>` : ""}
+              </div>
+              <div class="row">
+                <button type="button" class="secondary small" onclick="openStayModal('${s.id}')">Détails</button>
+                <button type="button" class="violet-btn small" onclick="startEditStay('${s.id}')">Modifier</button>
+                <button type="button" class="danger small" onclick="handleDeleteStay('${s.id}')">Supprimer</button>
+              </div>
+            </div>
+            <div class="mt-2" style="font-size:0.9rem;"><strong>Participants :</strong> ${escapeHtml(attendees)}</div>
+            ${s.notes ? `<div class="muted mt-2">Notes : ${escapeHtml(s.notes)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
   </script>
 </body>
 </html>
