@@ -7,641 +7,178 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Just+Another+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg-canvas: #14121d;
-      --bg-surface: #252138;
-      --bg-elevated: #312b49;
-      --bg-subtle: #1e1a2e;
-      --text-main: #f5f2fd;
-      --text-violet: #cfc4fc;
-      --text-violet-strong: #ede9fe;
-      --text-muted: #aba3c7;
-      --turquoise: #14b8a6;
-      --turquoise-deep: #0d9488;
-      --turquoise-soft: rgba(20, 184, 166, 0.16);
-      --violet-accent: #7c3aed;
-      --violet-soft: rgba(124, 58, 237, 0.18);
-      --border: #423a61;
-      --danger: #e11d48;
-      --danger-soft: rgba(225, 29, 72, 0.18);
-      --ok-bg: #13332f;
-      --ok-border: #14b8a6;
-      --ok-text: #5eead4;
+  <style type="text/tailwindcss">
+    @theme {
       --font-brand: "Just Another Hand", cursive;
       --font-display: "Space Grotesk", system-ui, sans-serif;
       --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+
+      --color-canvas: #14121d;
+      --color-surface: #252138;
+      --color-elevated: #312b49;
+      --color-subtle: #1e1a2e;
+      --color-main: #f5f2fd;
+      --color-violet-soft-text: #cfc4fc;
+      --color-violet-strong: #ede9fe;
+      --color-muted: #aba3c7;
+      --color-turquoise: #14b8a6;
+      --color-turquoise-deep: #0d9488;
+      --color-violet-accent: #7c3aed;
+      --color-border-main: #423a61;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    @layer base {
+      * {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        @apply m-0 min-h-screen bg-canvas text-main font-body leading-normal select-none caret-transparent;
+        background-image:
+          radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.16), transparent 42%),
+          radial-gradient(circle at 88% 8%, rgba(20, 184, 166, 0.11), transparent 40%);
+      }
+
+      input, select, textarea {
+        @apply select-text caret-turquoise w-full px-3 py-2 border border-border-main rounded-lg bg-subtle text-main transition duration-150 focus:outline-none focus:border-turquoise focus:ring-3 focus:ring-turquoise/20;
+      }
+
+      input[type="date"] {
+        @apply cursor-pointer;
+      }
+
+      input[type="checkbox"] {
+        @apply w-auto mr-1.5 cursor-pointer accent-turquoise;
+      }
+
+      label {
+        @apply block text-[0.84rem] font-semibold text-violet-soft-text mb-1.5;
+      }
+
+      h2 {
+        @apply m-0 mb-3 font-display tracking-[-0.015em] text-[1.08rem] font-bold text-violet-strong;
+      }
+
+      h3 {
+        @apply mt-4 mb-2 font-display tracking-[-0.015em] text-[0.94rem] font-bold text-violet-soft-text;
+      }
+
+      table {
+        @apply w-full border-collapse mt-2 text-[0.88rem];
+      }
+
+      th, td {
+        @apply border border-border-main px-2.5 py-1.5 text-left;
+      }
+
+      th {
+        @apply bg-elevated text-violet-strong;
+      }
     }
 
-    body {
-      margin: 0;
-      font-family: var(--font-body);
-      background:
-        radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 8%, rgba(20, 184, 166, 0.11), transparent 40%),
-        var(--bg-canvas);
-      color: var(--text-main);
-      line-height: 1.5;
-      min-height: 100vh;
-      user-select: none;
-      -webkit-user-select: none;
-      caret-color: transparent;
-    }
+    @layer components {
+      .card-box {
+        @apply bg-surface border border-border-main rounded-xl p-5 mb-4.5 shadow-[0_12px_30px_rgba(0,0,0,0.3)];
+      }
 
-    input, select, textarea {
-      user-select: text;
-      -webkit-user-select: text;
-      caret-color: var(--turquoise);
-    }
+      .card-turquoise {
+        @apply border-t-3 border-t-turquoise;
+        background-image: linear-gradient(180deg, rgba(20, 184, 166, 0.07) 0%, #252138 95px);
+      }
 
-    h2, h3, .month-title {
-      font-family: var(--font-display);
-      letter-spacing: -0.015em;
-    }
+      .card-violet {
+        @apply border-t-3 border-t-violet-accent;
+        background-image: linear-gradient(180deg, rgba(124, 58, 237, 0.09) 0%, #252138 95px);
+      }
 
-    header {
-      background: rgba(37, 33, 56, 0.94);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
+      .btn-primary {
+        @apply bg-linear-to-br from-turquoise-deep to-turquoise text-[#071917] border-0 rounded-lg px-4 py-2 font-bold cursor-pointer transition duration-150 hover:brightness-106 active:scale-[0.99];
+      }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+      .btn-secondary {
+        @apply bg-elevated text-violet-strong border border-border-main rounded-lg px-4 py-2 font-semibold cursor-pointer transition duration-150 hover:border-turquoise hover:text-turquoise active:scale-[0.99];
+      }
 
-    .brand-logo {
-      width: 62px;
-      height: 48px;
-      flex-shrink: 0;
-      color: #6d28d9;
-    }
+      .btn-danger {
+        @apply bg-rose-600/20 text-rose-300 border border-rose-600/50 rounded-lg px-4 py-2 font-bold cursor-pointer transition duration-150 hover:bg-rose-600 hover:text-white active:scale-[0.99];
+      }
 
-    header h1 {
-      margin: 0;
-      font-family: var(--font-brand);
-      font-weight: 400;
-      font-size: 2.15rem;
-      line-height: 1.05;
-      letter-spacing: 0.02em;
-      color: var(--text-violet-strong);
-    }
+      .btn-small {
+        @apply px-2.5 py-1 text-[0.82rem];
+      }
 
-    .container {
-      max-width: 1180px;
-      margin: 22px auto 48px;
-      padding: 0 16px;
-    }
+      .tab-btn.active {
+        @apply bg-linear-to-br from-turquoise-deep to-turquoise text-[#071917] border-transparent font-bold shadow-[0_0_14px_rgba(20,184,166,0.24)];
+      }
 
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-    }
+      .stay-card {
+        @apply border border-border-main border-l-4 rounded-[9px] px-3.5 py-3 mb-2.5 bg-elevated transition duration-150;
+      }
 
-    .card.tint-turquoise {
-      border-top: 3px solid var(--turquoise);
-      background: linear-gradient(180deg, rgba(20, 184, 166, 0.07) 0%, var(--bg-surface) 95px);
-    }
+      .stay-card.house-a {
+        @apply border-l-turquoise;
+      }
 
-    .card.tint-violet {
-      border-top: 3px solid var(--violet-accent);
-      background: linear-gradient(180deg, rgba(124, 58, 237, 0.09) 0%, var(--bg-surface) 95px);
-    }
+      .stay-card.house-b {
+        @apply border-l-[#9f7aea];
+      }
 
-    h2 {
-      margin: 0 0 12px;
-      font-size: 1.08rem;
-      color: var(--text-violet-strong);
-    }
+      .stay-card.editable {
+        @apply cursor-pointer hover:border-turquoise hover:bg-[#3a3357];
+      }
 
-    h3 {
-      margin: 16px 0 8px;
-      font-size: 0.94rem;
-      color: var(--text-violet);
-    }
+      .badge-pill {
+        @apply inline-block px-2.5 py-0.5 rounded-full text-[0.76rem] font-bold mr-1.5 bg-violet-accent/20 text-violet-strong border border-[#9f7aea]/40;
+      }
 
-    .row { display: flex; flex-wrap: wrap; gap: 12px; }
-    .col { flex: 1 1 220px; }
+      .meal-cell {
+        @apply text-center cursor-pointer select-none hover:bg-turquoise/15;
+      }
 
-    label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-violet);
-      margin-bottom: 5px;
-    }
+      .room-pill {
+        @apply flex items-center font-medium bg-surface text-main border border-border-main px-2.5 py-1.5 rounded-[7px] m-0 cursor-pointer hover:border-turquoise;
+      }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font: inherit;
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
+      .week-day-cell {
+        @apply border-r border-border-main/45 px-1 pt-0.75 pb-6.5 relative last:border-r-0;
+      }
 
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--turquoise);
-      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18);
-    }
+      .week-day-cell.empty {
+        @apply bg-canvas/35;
+      }
 
-    input[type="date"] { cursor: pointer; }
-    input[type="checkbox"] { width: auto; margin-right: 6px; cursor: pointer; accent-color: var(--turquoise); }
+      .week-day-cell.today {
+        @apply bg-turquoise/13;
+      }
 
-    button {
-      background: linear-gradient(135deg, var(--turquoise-deep), var(--turquoise));
-      color: #071917;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 15px;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.1s, filter 0.15s;
-    }
+      .week-day-cell.clickable {
+        @apply cursor-pointer hover:bg-violet-accent/14;
+      }
 
-    button:hover { filter: brightness(1.06); }
-    button:active { transform: scale(0.99); }
+      .week-day-cell.selected-day {
+        @apply ring-2 ring-inset ring-turquoise;
+      }
 
-    button.secondary {
-      background: var(--bg-elevated);
-      color: var(--text-violet-strong);
-      border: 1px solid var(--border);
-      font-weight: 600;
-    }
+      .stay-bar-segment {
+        @apply h-5 flex items-center px-1.75 text-[0.72rem] font-bold whitespace-nowrap overflow-visible pointer-events-auto cursor-pointer relative;
+      }
 
-    button.secondary:hover {
-      border-color: var(--turquoise);
-      color: var(--turquoise);
-    }
+      .stay-bar-segment.start-cap {
+        @apply rounded-l-[6px] ml-px;
+      }
 
-    button.danger {
-      background: var(--danger-soft);
-      color: #fda4af;
-      border: 1px solid rgba(225, 29, 72, 0.5);
-    }
-
-    button.danger:hover {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    button.small { padding: 5px 10px; font-size: 0.82rem; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--turquoise-deep), var(--turquoise));
-      color: #071917;
-      border-color: transparent;
-      box-shadow: 0 0 14px rgba(20, 184, 166, 0.24);
-    }
-
-    .message {
-      padding: 11px 14px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-
-    .message.ok {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border: 1px solid var(--ok-border);
-    }
-
-    .my-stays-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
-    }
-    .house-column {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .house-column-header {
-      font-family: var(--font-display);
-      font-size: 1rem;
-      font-weight: 700;
-      margin: 0 0 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    .house-column-header.fresney { color: #5eead4; }
-    .house-column-header.notre-dame { color: #c4b5fd; }
-
-    .stay-item {
-      border: 1px solid var(--border);
-      border-left-width: 4px;
-      border-radius: 9px;
-      padding: 12px 13px;
-      margin-bottom: 10px;
-      background: var(--bg-elevated);
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .stay-item.house-a { border-left-color: var(--turquoise); }
-    .stay-item.house-b { border-left-color: #9f7aea; }
-
-    .stay-item.editable { cursor: pointer; }
-    .stay-item.editable:hover {
-      border-color: var(--turquoise);
-      background: #3a3357;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-right: 6px;
-    }
-
-    .badge.account {
-      background: var(--violet-soft);
-      color: var(--text-violet-strong);
-      border: 1px solid rgba(159, 122, 234, 0.4);
-    }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
-    th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
-    th { background: var(--bg-elevated); color: var(--text-violet-strong); }
-    .meal-cell { text-align: center; cursor: pointer; user-select: none; }
-    .meal-cell:hover { background: var(--turquoise-soft); }
-    .hidden { display: none !important; }
-
-    .zone-row {
-      border: 1px solid var(--border);
-      border-left-width: 5px;
-      border-radius: 9px;
-      padding: 11px 13px;
-      margin-bottom: 10px;
-    }
-    .zone-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
-    .zone-rooms { display: flex; flex-wrap: wrap; gap: 8px; }
-    .room-pill {
-      display: flex;
-      align-items: center;
-      font-weight: 500;
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 7px;
-      margin: 0;
-      cursor: pointer;
-    }
-    .room-pill:hover { border-color: var(--turquoise); }
-
-    .planning-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-      gap: 16px;
-    }
-    .month-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: var(--bg-elevated);
-    }
-    .month-title {
-      font-weight: 700;
-      text-transform: capitalize;
-      margin-bottom: 8px;
-      color: var(--turquoise);
-      font-size: 0.98rem;
-    }
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      margin-bottom: 4px;
-    }
-    .cal-weekdays div {
-      text-align: center;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-violet);
-      padding-bottom: 4px;
-    }
-    .month-weeks {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .week-block {
-      position: relative;
-      border-radius: 7px;
-      background: var(--bg-surface);
-      border: 1px solid rgba(124, 58, 237, 0.26);
-    }
-    .week-days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-    }
-    .week-day-cell {
-      border-right: 1px solid rgba(66, 58, 97, 0.45);
-      padding: 3px 4px 26px;
-      position: relative;
-    }
-    .week-day-cell:last-child {
-      border-right: none;
-    }
-    .week-day-cell.empty {
-      background: rgba(20, 18, 29, 0.35);
-    }
-    .week-day-cell.today {
-      background: rgba(20, 184, 166, 0.13);
-    }
-    .week-day-cell.clickable {
-      cursor: pointer;
-    }
-    .week-day-cell.clickable:hover {
-      background: rgba(124, 58, 237, 0.14);
-    }
-    .week-day-cell.selected-day {
-      box-shadow: inset 0 0 0 2px var(--turquoise);
-    }
-    .cal-day-num {
-      font-weight: 700;
-      color: var(--text-violet);
-      font-size: 0.72rem;
-      line-height: 1.1;
-    }
-    .week-bars-overlay {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      padding: 0 2px 4px;
-      z-index: 3;
-      pointer-events: none;
-    }
-    .week-bar-lane {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      height: 20px;
-      align-items: center;
-    }
-    .stay-bar-segment {
-      height: 20px;
-      display: flex;
-      align-items: center;
-      padding: 0 7px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: visible;
-      pointer-events: auto;
-      cursor: pointer;
-      position: relative;
-    }
-    .stay-bar-segment.start-cap {
-      border-top-left-radius: 6px;
-      border-bottom-left-radius: 6px;
-      margin-left: 1px;
-    }
-    .stay-bar-segment.end-cap {
-      border-top-right-radius: 6px;
-      border-bottom-right-radius: 6px;
-      margin-right: 1px;
-    }
-    .stay-bar-name {
-      position: relative;
-      z-index: 2;
-      padding: 0 3px;
-      border-radius: 4px;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-    .stay-bar-name:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    /* Grande modale récapitulatif journalier */
-    .day-popover-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 8, 16, 0.72);
-      z-index: 55;
-    }
-    .day-popover {
-      position: fixed;
-      inset: 18px;
-      z-index: 60;
-      width: auto;
-      max-width: none;
-      max-height: calc(100vh - 36px);
-      overflow-y: auto;
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border: 2px solid var(--turquoise);
-      border-radius: 14px;
-      padding: 20px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
-      font-size: 0.94rem;
-    }
-    .day-popover-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-violet-strong);
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1.25rem;
-      text-transform: capitalize;
-    }
-    .day-popover-close {
-      background: var(--bg-elevated);
-      color: var(--text-violet-strong);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 0.88rem;
-      border-radius: 8px;
-    }
-    .day-recap-columns {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 18px;
-      align-items: start;
-    }
-    .day-subcard-presence {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--violet-accent);
-      border-radius: 10px;
-      padding: 15px 17px;
-    }
-    .day-subcard-meals {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--turquoise);
-      border-radius: 10px;
-      padding: 15px 17px;
-    }
-    .day-subcard-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 0.96rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 10px;
-    }
-    .day-subcard-presence .day-subcard-title { color: #c4b5fd; }
-    .day-subcard-meals .day-subcard-title { color: #5eead4; }
-    .day-counts-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      font-size: 0.86rem;
-      color: var(--text-violet-strong);
-    }
-    .day-count-pill {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-weight: 700;
-    }
-    .household-group-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      margin-bottom: 8px;
-    }
-    .household-group-toggle {
-      width: 100%;
-      background: transparent;
-      color: var(--text-main);
-      padding: 2px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 0.92rem;
-      text-align: left;
-      box-shadow: none;
-    }
-    .household-group-toggle:hover {
-      filter: none;
-      color: var(--turquoise);
-    }
-    .household-members-list {
-      margin: 8px 0 2px 18px;
-      padding: 0;
-      color: var(--text-violet);
-      font-size: 0.88rem;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .meal-slot-block {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(66, 58, 97, 0.55);
-    }
-    .meal-slot-title {
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: var(--text-violet-strong);
-      margin-bottom: 8px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 8, 16, 0.72);
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--turquoise);
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
-    }
-
-    .error-popup-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 8, 16, 0.58);
-      z-index: 95;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .error-popup-card {
-      width: 100%;
-      max-width: 410px;
-      background: #2a1019;
-      color: #ffe4e6;
-      border: 2px solid #e11d48;
-      border-radius: 12px;
-      padding: 18px 20px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.75);
-      text-align: center;
-    }
-    .error-popup-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #fda4af;
-      margin: 0 0 8px;
+      .stay-bar-segment.end-cap {
+        @apply rounded-r-[6px] mr-px;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-wrap">
-      <svg class="brand-logo" viewBox="0 0 84 64" fill="none" aria-hidden="true">
+  <header class="bg-surface/95 backdrop-blur-md border-b border-border-main px-5.5 py-3 flex flex-wrap gap-3 justify-between items-center sticky top-0 z-30">
+    <div class="flex items-center gap-3.5">
+      <svg class="w-15.5 h-12 shrink-0 text-[#6d28d9]" viewBox="0 0 84 64" fill="none" aria-hidden="true">
         <path d="M5 42C13 33 19 20 26 20C32 20 36 30 42 29C48 28 54 15 62 16C69 17 74 31 79 42" stroke="#5b21b6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.68" />
         <path d="M10 42C17 35 21 26 26 26C31 26 35 34 41 33" stroke="#6d28d9" stroke-width="1.3" stroke-linecap="round" opacity="0.45" />
         <path d="M18 48V34L29 25L40 34V48H18Z" fill="#4c1d95" fill-opacity="0.22" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
@@ -652,33 +189,33 @@
         <path d="M53.5 48C53.8 44 54.8 41.8 56.5 41.8C58.2 41.8 59.2 44 59.5 48" stroke="#5b21b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
         <path d="M5 48.5C28 48 54 48.8 79 48.2" stroke="#6d28d9" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />
       </svg>
-      <h1>On est complet !</h1>
+      <h1 class="m-0 font-brand font-normal text-[2.15rem] leading-[1.05] tracking-[0.02em] text-violet-strong">On est complet !</h1>
     </div>
     <div id="user-bar" class="hidden">
-      <span id="user-email" style="margin-right:10px;font-size:0.86rem;color:var(--text-muted);"></span>
-      <button class="secondary small" onclick="signOut()">Déconnexion</button>
+      <span id="user-email" class="mr-2.5 text-[0.86rem] text-muted"></span>
+      <button class="btn-secondary btn-small" onclick="signOut()">Déconnexion</button>
     </div>
   </header>
 
-  <div class="container">
+  <div class="max-w-[1180px] mx-auto my-5.5 mb-12 px-4">
     <div id="feedback"></div>
 
     <!-- Connexion / Inscription -->
-    <section id="auth-section" class="card tint-violet">
+    <section id="auth-section" class="card-box card-violet">
       <h2>Connexion ou création de compte</h2>
-      <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0;">
+      <p class="text-muted text-[0.9rem] mt-0">
         Un seul compte par couple ou membre adulte. Votre session reste active sur cet appareil.
       </p>
-      <div class="row">
-        <div class="col">
+      <div class="flex flex-wrap gap-3">
+        <div class="flex-1 min-w-[220px]">
           <label for="auth-email">Adresse e-mail</label>
           <input id="auth-email" type="email" placeholder="prenom@exemple.fr" />
         </div>
-        <div class="col">
+        <div class="flex-1 min-w-[220px]">
           <label for="auth-password">Mot de passe (6 caractères min.)</label>
-          <div style="position:relative;">
-            <input id="auth-password" type="password" placeholder="••••••••" style="padding-right:42px;" />
-            <button type="button" id="toggle-pwd-btn" onclick="togglePasswordVisibility()" aria-label="Afficher le mot de passe" title="Afficher / masquer le mot de passe" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;color:var(--text-violet);padding:4px 6px;display:flex;align-items:center;box-shadow:none;">
+          <div class="relative">
+            <input id="auth-password" type="password" placeholder="••••••••" class="pr-10.5" />
+            <button type="button" id="toggle-pwd-btn" onclick="togglePasswordVisibility()" aria-label="Afficher le mot de passe" title="Afficher / masquer le mot de passe" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-transparent text-violet-soft-text px-1.5 py-1 flex items-center shadow-none cursor-pointer hover:text-turquoise">
               <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
@@ -687,69 +224,69 @@
           </div>
         </div>
       </div>
-      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button onclick="signIn()">Se connecter</button>
-        <button class="secondary" onclick="signUp()">Créer un compte</button>
+      <div class="mt-3.5 flex gap-2 flex-wrap">
+        <button class="btn-primary" onclick="signIn()">Se connecter</button>
+        <button class="btn-secondary" onclick="signUp()">Créer un compte</button>
       </div>
     </section>
 
     <!-- Application connectée -->
     <main id="app-section" class="hidden">
-      <div class="tabs">
-        <button id="tab-planning" class="tab-btn active" onclick="switchTab('planning')">Planning</button>
-        <button id="tab-calendar" class="tab-btn secondary" onclick="switchTab('calendar')">Réservation</button>
-        <button id="tab-stays" class="tab-btn secondary" onclick="switchTab('stays')">Mes séjours</button>
-        <button id="tab-household" class="tab-btn secondary" onclick="switchTab('household')">Mon foyer</button>
+      <div class="flex gap-2 flex-wrap mb-4">
+        <button id="tab-planning" class="tab-btn btn-secondary active" onclick="switchTab('planning')">Planning</button>
+        <button id="tab-calendar" class="tab-btn btn-secondary" onclick="switchTab('calendar')">Réservation</button>
+        <button id="tab-stays" class="tab-btn btn-secondary" onclick="switchTab('stays')">Mes séjours</button>
+        <button id="tab-household" class="tab-btn btn-secondary" onclick="switchTab('household')">Mon foyer</button>
       </div>
 
       <!-- Sélecteur de maison pour Planning et Réservation -->
-      <div id="house-bar" class="card tint-turquoise">
+      <div id="house-bar" class="card-box card-turquoise">
         <label for="house-select">Maison</label>
         <select id="house-select" onchange="onHouseChange()"></select>
       </div>
 
       <!-- Onglet 1 : Planning mensuel -->
-      <section id="view-planning" class="card tint-violet">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <h2 style="margin:0;">Planning des séjours</h2>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="secondary small" onclick="shiftPlanningMonths(-1)">← Mois précédent</button>
-            <button type="button" class="secondary small" onclick="resetPlanningMonths()">Aujourd'hui</button>
-            <button type="button" class="secondary small" onclick="shiftPlanningMonths(1)">Mois suivant →</button>
+      <section id="view-planning" class="card-box card-violet">
+        <div class="flex justify-between items-center flex-wrap gap-2 mb-3.5">
+          <h2 class="m-0">Planning des séjours</h2>
+          <div class="flex gap-2 items-center flex-wrap">
+            <button type="button" class="btn-secondary btn-small" onclick="shiftPlanningMonths(-1)">← Mois précédent</button>
+            <button type="button" class="btn-secondary btn-small" onclick="resetPlanningMonths()">Aujourd'hui</button>
+            <button type="button" class="btn-secondary btn-small" onclick="shiftPlanningMonths(1)">Mois suivant →</button>
           </div>
         </div>
-        <div id="planning-grid" class="planning-grid"></div>
-        <div style="margin-top:16px;text-align:center;">
-          <button type="button" class="secondary" onclick="showMorePlanningMonths()">Afficher les mois suivants (+6 mois)</button>
+        <div id="planning-grid" class="grid grid-cols-[repeat(auto-fit,minmax(330px,1fr))] gap-4"></div>
+        <div class="mt-4 text-center">
+          <button type="button" class="btn-secondary" onclick="showMorePlanningMonths()">Afficher les mois suivants (+6 mois)</button>
         </div>
       </section>
 
       <!-- Onglet 2 : Réservation -->
-      <section id="view-calendar" class="card tint-turquoise hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h2 style="margin:0;">Réservation</h2>
-          <button type="button" id="open-reservation-btn" onclick="toggleReservationForm(true)">Nouvelle réservation</button>
+      <section id="view-calendar" class="card-box card-turquoise hidden">
+        <div class="flex justify-between items-center gap-2 flex-wrap">
+          <h2 class="m-0">Réservation</h2>
+          <button type="button" id="open-reservation-btn" class="btn-primary" onclick="toggleReservationForm(true)">Nouvelle réservation</button>
         </div>
 
-        <div id="stay-form-card" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h3 id="stay-form-title" style="margin:0;font-size:1rem;color:var(--text-violet-strong);">Nouvelle réservation</h3>
-            <button type="button" class="secondary small" onclick="cancelEditStay()">Fermer</button>
+        <div id="stay-form-card" class="hidden mt-4 pt-3.5 border-t border-border-main">
+          <div class="flex justify-between items-center gap-2 flex-wrap">
+            <h3 id="stay-form-title" class="m-0 text-[1rem] text-violet-strong">Nouvelle réservation</h3>
+            <button type="button" class="btn-secondary btn-small" onclick="cancelEditStay()">Fermer</button>
           </div>
-          <form id="stay-form" novalidate onsubmit="saveStay(event)" style="margin-top:12px;">
-            <div class="row">
-              <div class="col">
+          <form id="stay-form" novalidate onsubmit="saveStay(event)" class="mt-3">
+            <div class="flex flex-wrap gap-3">
+              <div class="flex-1 min-w-[220px]">
                 <label for="start-date">Date d'arrivée</label>
                 <input id="start-date" type="date" onclick="openDatePicker(this)" onchange="refreshMealsGrid()" />
               </div>
-              <div class="col">
+              <div class="flex-1 min-w-[220px]">
                 <label for="end-date">Date de départ</label>
                 <input id="end-date" type="date" onclick="openDatePicker(this)" onchange="refreshMealsGrid()" />
               </div>
             </div>
 
             <h3>Personnes présentes sur ce séjour</h3>
-            <div id="attendees-box" class="row"></div>
+            <div id="attendees-box" class="flex flex-wrap gap-3"></div>
 
             <h3>Chambres souhaitées</h3>
             <div id="rooms-box"></div>
@@ -759,47 +296,47 @@
               <div id="meals-box"></div>
             </div>
 
-            <div style="margin-top:12px;">
+            <div class="mt-3">
               <label for="stay-notes">Note (optionnel)</label>
               <input id="stay-notes" type="text" placeholder="Ex. arrivée vers 18h, besoin d'une chaise haute..." />
             </div>
 
-            <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="submit" id="stay-submit-btn">Enregistrer le séjour</button>
+            <div class="mt-4 flex gap-2 flex-wrap">
+              <button type="submit" id="stay-submit-btn" class="btn-primary">Enregistrer le séjour</button>
             </div>
           </form>
         </div>
       </section>
 
       <!-- Onglet 3 : Mes séjours (classés par maison) -->
-      <section id="view-stays" class="card tint-violet hidden">
+      <section id="view-stays" class="card-box card-violet hidden">
         <h2>Mes séjours</h2>
-        <p style="color:var(--text-muted);font-size:0.85rem;margin-top:-6px;">
+        <p class="text-muted text-[0.85rem] -mt-1.5">
           Vos séjours classés par maison. Cliquez sur l'un de vos séjours pour le modifier.
         </p>
         <div id="stays-list"></div>
       </section>
 
       <!-- Onglet 4 : Mon foyer -->
-      <section id="view-household" class="card tint-turquoise hidden">
+      <section id="view-household" class="card-box card-turquoise hidden">
         <h2>Mon foyer</h2>
-        <div class="row" style="margin-bottom:14px;">
-          <div class="col">
+        <div class="flex flex-wrap gap-3 mb-3.5">
+          <div class="flex-1 min-w-[220px]">
             <label for="account-name">Nom du compte / foyer (ex. Clo & Mika)</label>
             <input id="account-name" type="text" placeholder="Clo & Mika" />
           </div>
-          <div class="col" style="align-self:flex-end;">
-            <button onclick="saveProfile()">Enregistrer le nom</button>
+          <div class="flex-1 min-w-[220px] self-end">
+            <button class="btn-primary" onclick="saveProfile()">Enregistrer le nom</button>
           </div>
         </div>
 
         <h3>Ajouter une personne à mon foyer</h3>
-        <div class="row">
-          <div class="col">
+        <div class="flex flex-wrap gap-3">
+          <div class="flex-1 min-w-[220px]">
             <label for="member-name">Prénom</label>
             <input id="member-name" type="text" placeholder="Prénom" />
           </div>
-          <div class="col">
+          <div class="flex-1 min-w-[220px]">
             <label for="member-type">Catégorie</label>
             <select id="member-type">
               <option value="adult">Adulte</option>
@@ -807,37 +344,37 @@
               <option value="baby">Bébé</option>
             </select>
           </div>
-          <div class="col" style="align-self:flex-end;">
-            <button onclick="addHouseholdMember()">Ajouter</button>
+          <div class="flex-1 min-w-[220px] self-end">
+            <button class="btn-primary" onclick="addHouseholdMember()">Ajouter</button>
           </div>
         </div>
 
-        <div id="household-list" style="margin-top:16px;"></div>
+        <div id="household-list" class="mt-4"></div>
       </section>
     </main>
   </div>
 
   <!-- Grande modale récapitulatif du jour cliqué sur le planning -->
-  <div id="planning-day-backdrop" class="day-popover-backdrop hidden" onclick="closeDayPopover()"></div>
-  <div id="planning-day-popover" class="day-popover hidden" onclick="event.stopPropagation()"></div>
+  <div id="planning-day-backdrop" class="fixed inset-0 bg-[#0a0810]/72 z-55 hidden" onclick="closeDayPopover()"></div>
+  <div id="planning-day-popover" class="fixed inset-4.5 z-60 w-auto max-w-none max-h-[calc(100vh-36px)] overflow-y-auto bg-surface text-main border-2 border-turquoise rounded-[14px] px-6 py-5 shadow-[0_24px_60px_rgba(0,0,0,0.72)] text-[0.94rem] hidden" onclick="event.stopPropagation()"></div>
 
   <!-- Modale récapitulatif séjour au clic sur le prénom -->
-  <div id="stay-summary-modal" class="modal-backdrop hidden" onclick="closeStaySummaryModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-        <h2 style="margin:0;">Récapitulatif du séjour</h2>
-        <button type="button" class="secondary small" onclick="closeStaySummaryModal()">✕</button>
+  <div id="stay-summary-modal" class="fixed inset-0 bg-[#0a0810]/72 z-80 flex items-center justify-center p-4 hidden" onclick="closeStaySummaryModal()">
+    <div class="w-full max-w-[440px] bg-surface border border-border-main border-t-4 border-t-turquoise rounded-xl px-5 py-4.5 shadow-[0_22px_50px_rgba(0,0,0,0.65)]" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center gap-2 mb-2.5">
+        <h2 class="m-0">Récapitulatif du séjour</h2>
+        <button type="button" class="btn-secondary btn-small" onclick="closeStaySummaryModal()">✕</button>
       </div>
-      <div id="stay-summary-body" style="font-size:0.9rem;"></div>
+      <div id="stay-summary-body" class="text-[0.9rem]"></div>
     </div>
   </div>
 
   <!-- Pop-up d'erreur rouge centré -->
-  <div id="error-popup" class="error-popup-backdrop hidden" onclick="closeErrorPopup()">
-    <div class="error-popup-card" onclick="event.stopPropagation()">
-      <div class="error-popup-title">Attention</div>
-      <p id="error-popup-text" style="margin:0 0 14px;font-size:0.92rem;"></p>
-      <button type="button" class="danger small" onclick="closeErrorPopup()">OK</button>
+  <div id="error-popup" class="fixed inset-0 bg-[#0a0810]/58 z-95 flex items-center justify-center p-4 hidden" onclick="closeErrorPopup()">
+    <div class="w-full max-w-[410px] bg-[#2a1019] text-rose-100 border-2 border-rose-600 rounded-xl px-5 py-4.5 shadow-[0_20px_48px_rgba(0,0,0,0.75)] text-center" onclick="event.stopPropagation()">
+      <div class="font-display font-bold text-[1.05rem] text-rose-300 mb-2">Attention</div>
+      <p id="error-popup-text" class="mt-0 mb-3.5 text-[0.92rem]"></p>
+      <button type="button" class="btn-danger btn-small" onclick="closeErrorPopup()">OK</button>
     </div>
   </div>
 
@@ -918,7 +455,7 @@
         el.innerHTML = "";
         return;
       }
-      el.innerHTML = `<div class="message ok">${escapeHtml(text)}</div>`;
+      el.innerHTML = `<div class="px-3.5 py-2.5 rounded-lg mb-3.5 text-[0.9rem] font-medium bg-[#13332f] text-[#5eead4] border border-turquoise">${escapeHtml(text)}</div>`;
       feedbackTimer = setTimeout(() => {
         el.innerHTML = "";
         feedbackTimer = null;
@@ -958,7 +495,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Ajoute ou retire deltaDays jours directement sur une date calendaire YYYY-MM-DD (sans objet Date ni UTC)
     function shiftIsoDateDays(isoDate, deltaDays) {
       const cleanIso = toPureIsoDate(isoDate);
       if (!cleanIso || !/^\d{4}-\d{2}-\d{2}$/.test(cleanIso)) return cleanIso;
@@ -1003,7 +539,6 @@
       return formatIsoInParis(new Date());
     }
 
-    // Lit exactement la date stockée en base (type SQL date -> YYYY-MM-DD) sans décalage automatique
     function normalizeStayMealsForParis(stay) {
       const meals = stay.stay_meals || [];
       return meals.map(m => ({
@@ -1070,7 +605,6 @@
       VALID_TABS.forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         btn.classList.toggle("active", t === targetTab);
-        btn.classList.toggle("secondary", t !== targetTab);
       });
     }
 
@@ -1156,16 +690,16 @@
       const labels = { adult: "Adulte", child: "Enfant", baby: "Bébé" };
       const box = document.getElementById("household-list");
       if (!householdMembers.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);'>Aucune personne enregistrée pour l'instant.</p>";
+        box.innerHTML = "<p class='text-muted'>Aucune personne enregistrée pour l'instant.</p>";
         return;
       }
       box.innerHTML = householdMembers.map(m => `
-        <div class="stay-item house-a" style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="stay-card house-a flex justify-between items-center">
           <div>
             <strong>${escapeHtml(m.first_name)}</strong>
-            <span class="badge account">${labels[m.member_type] || m.member_type}</span>
+            <span class="badge-pill">${labels[m.member_type] || m.member_type}</span>
           </div>
-          <button class="danger small" onclick="deleteHouseholdMember('${m.id}')">Supprimer</button>
+          <button class="btn-danger btn-small" onclick="deleteHouseholdMember('${m.id}')">Supprimer</button>
         </div>
       `).join("");
     }
@@ -1174,13 +708,13 @@
       const typeLabels = { adult: "adulte", child: "enfant", baby: "bébé" };
       const box = document.getElementById("attendees-box");
       if (!householdMembers.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);font-size:0.9rem;'>Ajoutez les membres de votre foyer dans l'onglet « Mon foyer » pour les retrouver ici.</p>";
+        box.innerHTML = "<p class='text-muted text-[0.9rem]'>Ajoutez les membres de votre foyer dans l'onglet « Mon foyer » pour les retrouver ici.</p>";
         return;
       }
       box.innerHTML = householdMembers.map(m => {
         const isChecked = checkedIds ? checkedIds.includes(m.id) : true;
         return `
-          <label style="font-weight:500;background:var(--bg-subtle);border:1px solid var(--border);padding:7px 11px;border-radius:8px;cursor:pointer;">
+          <label class="font-medium! bg-subtle border border-border-main px-2.75 py-1.75 rounded-lg cursor-pointer mb-0!">
             <input type="checkbox" class="attendee-cb" value="${m.id}" data-name="${escapeHtml(m.first_name)}" data-type="${m.member_type}" ${isChecked ? "checked" : ""} />
             ${escapeHtml(m.first_name)} (${typeLabels[m.member_type] || m.member_type})
           </label>
@@ -1237,15 +771,15 @@
         const style = ZONE_STYLES[idx % ZONE_STYLES.length];
         const zRooms = zoneMap.get(zoneName);
         return `
-          <div class="zone-row" style="background:${style.bg};border-color:${style.border};">
-            <div class="zone-title" style="color:${style.title};">${escapeHtml(zoneName)}</div>
-            <div class="zone-rooms">
+          <div class="border border-border-main border-l-5 rounded-[9px] px-3.25 py-2.75 mb-2.5" style="background:${style.bg};border-color:${style.border};">
+            <div class="font-bold text-[0.92rem] mb-2" style="color:${style.title};">${escapeHtml(zoneName)}</div>
+            <div class="flex flex-wrap gap-2">
               ${zRooms.map(r => {
                 const beds = formatBedDescription(r);
                 return `
                   <label class="room-pill">
                     <input type="checkbox" class="room-cb" value="${r.id}" />
-                    <span><strong>${escapeHtml(r.name)}</strong>${beds ? ` <span style="color:var(--text-muted);font-size:0.84rem;">(${escapeHtml(beds)})</span>` : ""}</span>
+                    <span><strong>${escapeHtml(r.name)}</strong>${beds ? ` <span class="text-muted text-[0.84rem]">(${escapeHtml(beds)})</span>` : ""}</span>
                   </label>
                 `;
               }).join("")}
@@ -1255,7 +789,6 @@
       }).join("");
     }
 
-    // Génère chaque jour du séjour de startStr à endStr inclus, sans passer par Date / UTC
     function getDatesBetween(startStr, endStr) {
       const cleanStart = toPureIsoDate(startStr);
       const cleanEnd = toPureIsoDate(endStr);
@@ -1283,7 +816,7 @@
         document.getElementById("end-date").value
       );
       if (!dates.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);font-size:0.88rem;'>Choisissez une date d'arrivée et de départ pour sélectionner les repas.</p>";
+        box.innerHTML = "<p class='text-muted text-[0.88rem]'>Choisissez une date d'arrivée et de départ pour sélectionner les repas.</p>";
         return;
       }
 
@@ -1297,8 +830,8 @@
           <thead>
             <tr>
               <th>Jour</th>
-              <th style="text-align:center;">Déjeuner</th>
-              <th style="text-align:center;">Dîner</th>
+              <th class="text-center!">Déjeuner</th>
+              <th class="text-center!">Dîner</th>
             </tr>
           </thead>
           <tbody>
@@ -1540,22 +1073,22 @@
         .join(" • ");
 
       return `
-        <div class="stay-item ${hClass} ${isMine ? "editable" : ""}" ${isMine ? `onclick="startEditStay('${s.id}')"` : ""}>
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="stay-card ${hClass} ${isMine ? "editable" : ""}" ${isMine ? `onclick="startEditStay('${s.id}')"` : ""}>
+          <div class="flex justify-between gap-2 flex-wrap items-center">
             <div>
               <strong>${formatDateFr(s.start_date)} → ${formatDateFr(s.end_date)}</strong>
             </div>
             ${isMine
-              ? `<div style="display:flex;gap:6px;">
-                   <button type="button" class="secondary small" onclick="event.stopPropagation();startEditStay('${s.id}')">Modifier</button>
-                   <button type="button" class="danger small" onclick="deleteStay(event, '${s.id}')">Supprimer</button>
+              ? `<div class="flex gap-1.5">
+                   <button type="button" class="btn-secondary btn-small" onclick="event.stopPropagation();startEditStay('${s.id}')">Modifier</button>
+                   <button type="button" class="btn-danger btn-small" onclick="deleteStay(event, '${s.id}')">Supprimer</button>
                  </div>`
               : ""}
           </div>
-          <div style="margin-top:7px;font-size:0.88rem;"><strong>Chambres :</strong> ${escapeHtml(roomNames || "-")}</div>
-          <div style="font-size:0.88rem;"><strong>Participants :</strong> ${escapeHtml(people || "-")}</div>
-          ${mealsSummary ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;"><strong>Repas :</strong> ${escapeHtml(mealsSummary)}</div>` : ""}
-          ${s.notes ? `<div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">Note : ${escapeHtml(s.notes)}</div>` : ""}
+          <div class="mt-1.75 text-[0.88rem]"><strong>Chambres :</strong> ${escapeHtml(roomNames || "-")}</div>
+          <div class="text-[0.88rem]"><strong>Participants :</strong> ${escapeHtml(people || "-")}</div>
+          ${mealsSummary ? `<div class="text-[0.82rem] text-muted mt-1"><strong>Repas :</strong> ${escapeHtml(mealsSummary)}</div>` : ""}
+          ${s.notes ? `<div class="text-[0.84rem] text-muted mt-1">Note : ${escapeHtml(s.notes)}</div>` : ""}
         </div>
       `;
     }
@@ -1569,7 +1102,7 @@
       const box = document.getElementById("stays-list");
       const mine = allStays.filter(s => s.profile_id === currentUser.id);
       if (!mine.length) {
-        box.innerHTML = "<p style='color:var(--text-muted);'>Vous n'avez aucun séjour enregistré pour l'instant.</p>";
+        box.innerHTML = "<p class='text-muted'>Vous n'avez aucun séjour enregistré pour l'instant.</p>";
         return;
       }
 
@@ -1585,18 +1118,18 @@
         : mine.filter(s => !fresneyStays.includes(s));
 
       box.innerHTML = `
-        <div class="my-stays-grid">
-          <div class="house-column">
-            <h3 class="house-column-header fresney">${escapeHtml(fresneyHouse?.name || "Fresney")}</h3>
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-4">
+          <div class="bg-subtle border border-border-main rounded-[10px] p-3.5">
+            <h3 class="mt-0! mb-3! pb-2 border-b border-border-main text-[1rem]! font-bold text-teal-300">${escapeHtml(fresneyHouse?.name || "Fresney")}</h3>
             ${fresneyStays.length
               ? fresneyStays.map(renderStayCardHtml).join("")
-              : "<p style='color:var(--text-muted);font-size:0.88rem;margin:0;'>Aucun séjour enregistré.</p>"}
+              : "<p class='text-muted text-[0.88rem] m-0'>Aucun séjour enregistré.</p>"}
           </div>
-          <div class="house-column">
-            <h3 class="house-column-header notre-dame">${escapeHtml(notreDameHouse?.name || "Notre-Dame-du-Pré")}</h3>
+          <div class="bg-subtle border border-border-main rounded-[10px] p-3.5">
+            <h3 class="mt-0! mb-3! pb-2 border-b border-border-main text-[1rem]! font-bold text-violet-300">${escapeHtml(notreDameHouse?.name || "Notre-Dame-du-Pré")}</h3>
             ${notreDameStays.length
               ? notreDameStays.map(renderStayCardHtml).join("")
-              : "<p style='color:var(--text-muted);font-size:0.88rem;margin:0;'>Aucun séjour enregistré.</p>"}
+              : "<p class='text-muted text-[0.88rem] m-0'>Aucun séjour enregistré.</p>"}
           </div>
         </div>
       `;
@@ -1623,15 +1156,15 @@
         .join("");
 
       document.getElementById("stay-summary-body").innerHTML = `
-        <div style="margin-bottom:8px;">
-          <span class="badge account">${escapeHtml(accountName)}</span>
-          <span class="badge account">${escapeHtml(houseName)}</span>
+        <div class="mb-2">
+          <span class="badge-pill">${escapeHtml(accountName)}</span>
+          <span class="badge-pill">${escapeHtml(houseName)}</span>
         </div>
-        <div style="margin-bottom:6px;"><strong>Période :</strong> ${escapeHtml(formatDateFr(stay.start_date))} → ${escapeHtml(formatDateFr(stay.end_date))}</div>
-        <div style="margin-bottom:6px;"><strong>Personnes :</strong> ${escapeHtml(people || "-")}</div>
-        <div style="margin-bottom:6px;"><strong>Chambres :</strong> ${escapeHtml(roomNames || "-")}</div>
-        ${mealsLines ? `<div style="margin-bottom:6px;"><strong>Repas :</strong><ul style="margin:4px 0 0 18px;padding:0;">${mealsLines}</ul></div>` : ""}
-        ${stay.notes ? `<div style="margin-top:8px;color:var(--text-muted);"><strong>Note :</strong> ${escapeHtml(stay.notes)}</div>` : ""}
+        <div class="mb-1.5"><strong>Période :</strong> ${escapeHtml(formatDateFr(stay.start_date))} → ${escapeHtml(formatDateFr(stay.end_date))}</div>
+        <div class="mb-1.5"><strong>Personnes :</strong> ${escapeHtml(people || "-")}</div>
+        <div class="mb-1.5"><strong>Chambres :</strong> ${escapeHtml(roomNames || "-")}</div>
+        ${mealsLines ? `<div class="mb-1.5"><strong>Repas :</strong><ul class="mt-1 ml-4.5 p-0 list-disc">${mealsLines}</ul></div>` : ""}
+        ${stay.notes ? `<div class="mt-2 text-muted"><strong>Note :</strong> ${escapeHtml(stay.notes)}</div>` : ""}
       `;
       document.getElementById("stay-summary-modal").classList.remove("hidden");
     }
@@ -1745,7 +1278,7 @@
             const isSelected = selectedPlanningDate === iso;
             return `
               <div class="week-day-cell clickable ${iso === todayIso ? "today" : ""} ${isSelected ? "selected-day" : ""}" data-date="${iso}" style="padding-bottom:${26 + extraLaneSpace}px;" onclick="selectPlanningDay(event, '${iso}')">
-                <div class="cal-day-num">${dayNum}</div>
+                <div class="font-bold text-violet-soft-text text-[0.72rem] leading-[1.1]">${dayNum}</div>
               </div>
             `;
           }).join("");
@@ -1772,29 +1305,29 @@
             const fallbackDayIso = week[startCol];
 
             return `
-              <div class="week-bar-lane">
+              <div class="grid grid-cols-7 h-5 items-center">
                 <div
                   class="stay-bar-segment ${isActualStart ? "start-cap" : ""} ${isActualEnd ? "end-cap" : ""}"
                   style="grid-column:${startCol + 1} / ${endCol + 2};background:${palette.bg};color:${palette.text};"
                   onclick="selectPlanningDay(event, '${fallbackDayIso}')"
-                >${showNameHere ? `<span class="stay-bar-name" title="Voir le récapitulatif du séjour" onclick="openStaySummaryModal(event, '${stay.id}')">${escapeHtml(householdName)}</span>` : ""}</div>
+                >${showNameHere ? `<span class="relative z-2 px-0.75 rounded underline underline-offset-2 hover:bg-white/25" title="Voir le récapitulatif du séjour" onclick="openStaySummaryModal(event, '${stay.id}')">${escapeHtml(householdName)}</span>` : ""}</div>
               </div>
             `;
           }).join("");
 
           return `
-            <div class="week-block">
-              <div class="week-days-grid">${cellsHtml}</div>
-              <div class="week-bars-overlay">${lanesHtml}</div>
+            <div class="relative rounded-[7px] bg-surface border border-violet-accent/25">
+              <div class="grid grid-cols-7">${cellsHtml}</div>
+              <div class="absolute left-0 right-0 top-5 flex flex-col gap-0.75 px-0.5 pb-1 z-3 pointer-events-none">${lanesHtml}</div>
             </div>
           `;
         }).join("");
 
         htmlMonths.push(`
-          <div class="month-card">
-            <div class="month-title">${escapeHtml(monthLabel)}</div>
-            <div class="cal-weekdays">${weekdays.map(w => `<div>${w}</div>`).join("")}</div>
-            <div class="month-weeks">${weeksHtml}</div>
+          <div class="border border-border-main rounded-[10px] p-3 bg-elevated">
+            <div class="font-display font-bold capitalize mb-2 text-turquoise text-[0.98rem] tracking-[-0.015em]">${escapeHtml(monthLabel)}</div>
+            <div class="grid grid-cols-7 mb-1">${weekdays.map(w => `<div class="text-center text-[0.72rem] font-bold text-violet-soft-text pb-1">${w}</div>`).join("")}</div>
+            <div class="flex flex-col gap-1">${weeksHtml}</div>
           </div>
         `);
       }
@@ -1840,15 +1373,15 @@
     function renderHouseholdRecapGroups(groupsByHousehold, emptyLabel = "Personne") {
       const entries = [...groupsByHousehold.entries()];
       if (!entries.length) {
-        return `<div style="color:var(--text-muted);font-size:0.88rem;">${escapeHtml(emptyLabel)}</div>`;
+        return `<div class="text-muted text-[0.88rem]">${escapeHtml(emptyLabel)}</div>`;
       }
       return entries.map(([householdName, members]) => `
-        <div class="household-group-box">
-          <button type="button" class="household-group-toggle" onclick="toggleHouseholdRecapGroup(this)">
+        <div class="bg-elevated border border-border-main rounded-lg px-3 py-2 mb-2">
+          <button type="button" class="w-full bg-transparent text-main py-0.5 flex justify-between items-center font-bold text-[0.92rem] text-left cursor-pointer hover:text-turquoise" onclick="toggleHouseholdRecapGroup(this)">
             <span>${escapeHtml(householdName)}</span>
             <span class="household-arrow">▸</span>
           </button>
-          <ul class="household-members-list hidden">
+          <ul class="household-members-list mt-2 mb-0.5 ml-4.5 p-0 text-violet-soft-text text-[0.88rem] flex flex-col gap-0.75 list-disc hidden">
             ${members.length
               ? members.map(m => `<li>${escapeHtml(m)}</li>`).join("")
               : `<li>${escapeHtml(emptyLabel)}</li>`}
@@ -1926,12 +1459,12 @@
       });
 
       const presenceSectionHtml = `
-        <div class="day-subcard-presence">
-          <div class="day-subcard-title">Présences</div>
-          <div class="day-counts-bar">
-            <span class="day-count-pill">Adultes : ${adultCount}</span>
-            <span class="day-count-pill">Enfants : ${childCount}</span>
-            <span class="day-count-pill">Bébés : ${babyCount}</span>
+        <div class="bg-subtle border border-border-main border-l-4 border-l-violet-accent rounded-[10px] px-4.25 py-3.75">
+          <div class="font-display font-bold text-[0.96rem] uppercase tracking-[0.04em] mb-2.5 text-violet-300">Présences</div>
+          <div class="flex flex-wrap gap-2 mb-3.5 text-[0.86rem] text-violet-strong">
+            <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Adultes : ${adultCount}</span>
+            <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Enfants : ${childCount}</span>
+            <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Bébés : ${babyCount}</span>
           </div>
           ${renderHouseholdRecapGroups(presenceByHousehold, "Aucune personne")}
         </div>
@@ -1940,33 +1473,33 @@
       let mealsSectionHtml = "";
       if (house?.has_meals) {
         mealsSectionHtml = `
-          <div class="day-subcard-meals">
-            <div class="day-subcard-title">Repas</div>
-            <div class="meal-slot-block" style="margin-top:0;padding-top:0;border-top:none;">
-              <div class="meal-slot-title">Déjeuner</div>
+          <div class="bg-subtle border border-border-main border-l-4 border-l-turquoise rounded-[10px] px-4.25 py-3.75">
+            <div class="font-display font-bold text-[0.96rem] uppercase tracking-[0.04em] mb-2.5 text-teal-300">Repas</div>
+            <div class="mt-0! pt-0! border-t-0!">
+              <div class="font-bold text-[0.9rem] text-violet-strong mb-2">Déjeuner</div>
               ${renderHouseholdRecapGroups(lunchByHousehold, "Aucun participant")}
             </div>
-            <div class="meal-slot-block">
-              <div class="meal-slot-title">Dîner</div>
+            <div class="mt-3 pt-2.5 border-t border-border-main/55">
+              <div class="font-bold text-[0.9rem] text-violet-strong mb-2">Dîner</div>
               ${renderHouseholdRecapGroups(dinnerByHousehold, "Aucun participant")}
             </div>
           </div>
         `;
       } else {
         mealsSectionHtml = `
-          <div class="day-subcard-meals">
-            <div class="day-subcard-title">Repas</div>
-            <div style="color:var(--text-muted);font-size:0.88rem;">Pas de gestion des repas pour cette maison.</div>
+          <div class="bg-subtle border border-border-main border-l-4 border-l-turquoise rounded-[10px] px-4.25 py-3.75">
+            <div class="font-display font-bold text-[0.96rem] uppercase tracking-[0.04em] mb-2.5 text-teal-300">Repas</div>
+            <div class="text-muted text-[0.88rem]">Pas de gestion des repas pour cette maison.</div>
           </div>
         `;
       }
 
       pop.innerHTML = `
-        <div class="day-popover-header">
+        <div class="flex justify-between items-center gap-3 pb-3 mb-4.5 border-b border-border-main text-violet-strong font-display font-bold text-[1.25rem] capitalize">
           <span>${escapeHtml(formatDayLabelShort(selectedPlanningDate))}</span>
-          <button type="button" class="day-popover-close" onclick="closeDayPopover()">✕ Fermer</button>
+          <button type="button" class="bg-elevated text-violet-strong border border-border-main px-3 py-1.5 text-[0.88rem] rounded-lg cursor-pointer hover:border-turquoise hover:text-turquoise" onclick="closeDayPopover()">✕ Fermer</button>
         </div>
-        <div class="day-recap-columns">
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-4.5 items-start">
           ${presenceSectionHtml}
           ${mealsSectionHtml}
         </div>
