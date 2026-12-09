@@ -134,7 +134,7 @@
       }
 
       .meal-cell {
-        @apply text-center cursor-pointer select-none hover:bg-turquoise/15;
+        @apply text-center cursor-pointer select-none hover:bg-turquoise/15 align-top;
       }
 
       .room-pill {
@@ -286,13 +286,16 @@
             </div>
 
             <h3>Personnes présentes sur ce séjour</h3>
-            <div id="attendees-box" class="flex flex-wrap gap-3"></div>
+            <div id="attendees-box" class="flex flex-wrap gap-3" onchange="onAttendeesSelectionChange()"></div>
 
             <h3>Chambres souhaitées</h3>
             <div id="rooms-box"></div>
 
             <div id="meals-section" class="hidden">
               <h3>Repas jour par jour</h3>
+              <p class="text-muted text-[0.83rem] mt-0 mb-2">
+                Par défaut, tous les repas sont cochés pour l'ensemble des personnes présentes sélectionnées. Cliquez sur « Détail » pour ajuster la liste d'un repas précis.
+              </p>
               <div id="meals-box"></div>
             </div>
 
@@ -383,6 +386,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_NbGyr5mp4Vj2lhWKCnHgEw_hrFaDpY8";
 
     const STORAGE_TAB_KEY = "on_est_complet_active_tab";
+    const STORAGE_MEAL_DETAILS_KEY = "on_est_complet_stay_meal_details";
     const PARIS_TZ = "Europe/Paris";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -406,6 +410,10 @@
     let selectedPlanningDate = null;
     let feedbackTimer = null;
 
+    // État local de sélection par repas dans le formulaire :
+    // mealSelectionState[dateIso] = { lunch: Set(ids), dinner: Set(ids), openLunch: bool, openDinner: bool }
+    let mealSelectionState = new Map();
+
     const ZONE_STYLES = [
       { bg: "rgba(20, 184, 166, 0.14)", border: "#14b8a6", title: "#5eead4" },
       { bg: "rgba(139, 92, 246, 0.15)", border: "#a78bfa", title: "#ddd6fe" },
@@ -422,6 +430,29 @@
       { bg: "#7c3aed", text: "#f5f3ff" },
       { bg: "#0d9488", text: "#051917" }
     ];
+
+    function getMealDetailsStore() {
+      try {
+        return JSON.parse(window.localStorage.getItem(STORAGE_MEAL_DETAILS_KEY) || "{}");
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function saveMealDetailsForStay(stayId, detailsByDate) {
+      if (!stayId) return;
+      try {
+        const store = getMealDetailsStore();
+        store[stayId] = detailsByDate;
+        window.localStorage.setItem(STORAGE_MEAL_DETAILS_KEY, JSON.stringify(store));
+      } catch (_e) {}
+    }
+
+    function getMealDetailsForStay(stayId) {
+      if (!stayId) return null;
+      const store = getMealDetailsStore();
+      return store[stayId] || null;
+    }
 
     function getHouseholdColor(key) {
       const str = String(key || "foyer");
@@ -675,7 +706,10 @@
       householdMembers.push(data);
       document.getElementById("member-name").value = "";
       renderHousehold();
-      if (!editingStayId) renderAttendeesBox();
+      if (!editingStayId) {
+        renderAttendeesBox();
+        onAttendeesSelectionChange();
+      }
     }
 
     async function deleteHouseholdMember(id) {
@@ -683,7 +717,10 @@
       if (error) return showMsg(error.message, true);
       householdMembers = householdMembers.filter(m => m.id !== id);
       renderHousehold();
-      if (!editingStayId) renderAttendeesBox();
+      if (!editingStayId) {
+        renderAttendeesBox();
+        onAttendeesSelectionChange();
+      }
     }
 
     function renderHousehold() {
@@ -702,6 +739,14 @@
           <button class="btn-danger btn-small" onclick="deleteHouseholdMember('${m.id}')">Supprimer</button>
         </div>
       `).join("");
+    }
+
+    function getCheckedStayAttendees() {
+      return [...document.querySelectorAll(".attendee-cb:checked")].map(el => ({
+        id: el.value,
+        name: el.dataset.name,
+        type: el.dataset.type || "adult"
+      }));
     }
 
     function renderAttendeesBox(checkedIds = null) {
@@ -734,6 +779,7 @@
       if (editingStayId) cancelEditStay(false);
       document.getElementById("meals-section").classList.toggle("hidden", !house.has_meals);
       renderRoomsBox(house.id);
+      mealSelectionState.clear();
       refreshMealsGrid();
       await loadAllStays();
     }
@@ -807,23 +853,199 @@
       return dates;
     }
 
-    function refreshMealsGrid(existingMeals = null) {
-      const house = getSelectedHouse();
-      const box = document.getElementById("meals-box");
-      if (!house || !house.has_meals) { box.innerHTML = ""; return; }
-      const dates = getDatesBetween(
-        document.getElementById("start-date").value,
-        document.getElementById("end-date").value
-      );
-      if (!dates.length) {
-        box.innerHTML = "<p class='text-muted text-[0.88rem]'>Choisissez une date d'arrivée et de départ pour sélectionner les repas.</p>";
-        return;
-      }
+    function syncMealSelectionState(dates, existingMeals = null, savedDetails = null) {
+      const attendees = getCheckedStayAttendees();
+      const attendeeIds = attendees.map(a => a.id);
+      const attendeeIdSet = new Set(attendeeIds);
 
       const byDate = new Map();
       if (existingMeals) {
         existingMeals.forEach(m => byDate.set(toPureIsoDate(m.meal_date), m));
       }
+
+      const nextState = new Map();
+
+      dates.forEach(d => {
+        const prev = mealSelectionState.get(d);
+        const savedMeal = byDate.get(d);
+        const detailForDay = savedDetails?.[d] || null;
+
+        let lunchSet;
+        let dinnerSet;
+
+        if (prev) {
+          // Conserver les personnes déjà choisies qui sont toujours présentes, et ajouter les nouveaux présents si le repas était actif
+          lunchSet = new Set([...prev.lunch].filter(id => attendeeIdSet.has(id)));
+          dinnerSet = new Set([...prev.dinner].filter(id => attendeeIdSet.has(id)));
+        } else if (detailForDay) {
+          lunchSet = new Set((detailForDay.lunchIds || []).filter(id => attendeeIdSet.has(id)));
+          dinnerSet = new Set((detailForDay.dinnerIds || []).filter(id => attendeeIdSet.has(id)));
+        } else if (savedMeal) {
+          lunchSet = new Set(savedMeal.lunch_count > 0 ? attendeeIds : []);
+          dinnerSet = new Set(savedMeal.dinner_count > 0 ? attendeeIds : []);
+        } else {
+          // Par défaut : tous les repas cochés pour tous les membres présents sélectionnés
+          lunchSet = new Set(attendeeIds);
+          dinnerSet = new Set(attendeeIds);
+        }
+
+        nextState.set(d, {
+          lunch: lunchSet,
+          dinner: dinnerSet,
+          openLunch: prev ? Boolean(prev.openLunch) : false,
+          openDinner: prev ? Boolean(prev.openDinner) : false
+        });
+      });
+
+      mealSelectionState = nextState;
+    }
+
+    function onAttendeesSelectionChange() {
+      const house = getSelectedHouse();
+      if (!house || !house.has_meals) return;
+      const dates = getDatesBetween(
+        document.getElementById("start-date").value,
+        document.getElementById("end-date").value
+      );
+      if (!dates.length) return;
+
+      const attendees = getCheckedStayAttendees();
+      const attendeeIds = attendees.map(a => a.id);
+      const attendeeIdSet = new Set(attendeeIds);
+
+      dates.forEach(d => {
+        const entry = mealSelectionState.get(d);
+        if (!entry) {
+          mealSelectionState.set(d, {
+            lunch: new Set(attendeeIds),
+            dinner: new Set(attendeeIds),
+            openLunch: false,
+            openDinner: false
+          });
+        } else {
+          entry.lunch = new Set([...entry.lunch].filter(id => attendeeIdSet.has(id)));
+          entry.dinner = new Set([...entry.dinner].filter(id => attendeeIdSet.has(id)));
+        }
+      });
+
+      renderMealsTable(dates);
+    }
+
+    function toggleMealMaster(event, dateIso, slot) {
+      if (event.target.tagName === "INPUT") return;
+      const entry = mealSelectionState.get(dateIso);
+      if (!entry) return;
+      const attendees = getCheckedStayAttendees();
+      const allIds = attendees.map(a => a.id);
+      const currentSet = entry[slot];
+      const isCurrentlyChecked = currentSet.size > 0;
+
+      entry[slot] = new Set(isCurrentlyChecked ? [] : allIds);
+      renderMealsTable(getDatesBetween(
+        document.getElementById("start-date").value,
+        document.getElementById("end-date").value
+      ));
+    }
+
+    function onMealMasterCheckboxChange(dateIso, slot, checked) {
+      const entry = mealSelectionState.get(dateIso);
+      if (!entry) return;
+      const attendees = getCheckedStayAttendees();
+      const allIds = attendees.map(a => a.id);
+      entry[slot] = new Set(checked ? allIds : []);
+      renderMealsTable(getDatesBetween(
+        document.getElementById("start-date").value,
+        document.getElementById("end-date").value
+      ));
+    }
+
+    function toggleMealDetailPanel(event, dateIso, slot) {
+      event.stopPropagation();
+      const entry = mealSelectionState.get(dateIso);
+      if (!entry) return;
+      if (slot === "lunch") {
+        entry.openLunch = !entry.openLunch;
+      } else {
+        entry.openDinner = !entry.openDinner;
+      }
+      renderMealsTable(getDatesBetween(
+        document.getElementById("start-date").value,
+        document.getElementById("end-date").value
+      ));
+    }
+
+    function toggleMealMember(dateIso, slot, memberId, checked) {
+      const entry = mealSelectionState.get(dateIso);
+      if (!entry) return;
+      if (checked) {
+        entry[slot].add(memberId);
+      } else {
+        entry[slot].delete(memberId);
+      }
+      renderMealsTable(getDatesBetween(
+        document.getElementById("start-date").value,
+        document.getElementById("end-date").value
+      ));
+    }
+
+    function renderMealSlotControl(dateIso, slot, label, entry, attendees) {
+      const selectedSet = entry[slot];
+      const isOpen = slot === "lunch" ? entry.openLunch : entry.openDinner;
+      const totalPresent = attendees.length;
+      const count = selectedSet.size;
+      const checkedMaster = count > 0;
+      const indeterminateMaster = count > 0 && count < totalPresent;
+
+      const memberChecksHtml = attendees.length
+        ? attendees.map(a => {
+            const isChecked = selectedSet.has(a.id);
+            return `
+              <label class="flex items-center gap-1.5 text-[0.8rem] font-medium text-main mb-0! cursor-pointer py-0.5">
+                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleMealMember('${dateIso}', '${slot}', '${a.id}', this.checked)" />
+                <span>${escapeHtml(a.name)}</span>
+              </label>
+            `;
+          }).join("")
+        : `<div class="text-[0.78rem] text-muted">Aucune personne sélectionnée</div>`;
+
+      return `
+        <div class="flex flex-col items-center gap-1.5">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <label class="inline-flex items-center mb-0! cursor-pointer font-semibold text-[0.84rem] text-main" onclick="toggleMealMaster(event, '${dateIso}', '${slot}')">
+              <input
+                type="checkbox"
+                class="meal-slot-master"
+                data-indeterminate="${indeterminateMaster ? "1" : "0"}"
+                ${checkedMaster ? "checked" : ""}
+                onchange="onMealMasterCheckboxChange('${dateIso}', '${slot}', this.checked)"
+              />
+              <span>${label}</span>
+            </label>
+            <button
+              type="button"
+              class="btn-secondary btn-small py-0.5! px-2! text-[0.75rem]!"
+              onclick="toggleMealDetailPanel(event, '${dateIso}', '${slot}')"
+            >
+              Détail (${count}/${totalPresent}) ${isOpen ? "▴" : "▾"}
+            </button>
+          </div>
+          ${isOpen ? `
+            <div class="w-full max-w-[240px] bg-elevated border border-border-main rounded-lg p-2 text-left mt-1 flex flex-col gap-1">
+              ${memberChecksHtml}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderMealsTable(dates) {
+      const box = document.getElementById("meals-box");
+      if (!dates.length) {
+        box.innerHTML = "<p class='text-muted text-[0.88rem]'>Choisissez une date d'arrivée et de départ pour sélectionner les repas.</p>";
+        return;
+      }
+
+      const attendees = getCheckedStayAttendees();
 
       box.innerHTML = `
         <table>
@@ -836,26 +1058,44 @@
           </thead>
           <tbody>
             ${dates.map(d => {
-              const saved = byDate.get(d);
-              const luChecked = saved ? saved.lunch_count > 0 : true;
-              const diChecked = saved ? saved.dinner_count > 0 : true;
+              const entry = mealSelectionState.get(d) || {
+                lunch: new Set(attendees.map(a => a.id)),
+                dinner: new Set(attendees.map(a => a.id)),
+                openLunch: false,
+                openDinner: false
+              };
               return `
                 <tr data-meal-date="${d}">
-                  <td>${formatDateFr(d)}</td>
-                  <td class="meal-cell" onclick="toggleCellCheckbox(event, this)"><input type="checkbox" class="meal-lu" ${luChecked ? "checked" : ""} /></td>
-                  <td class="meal-cell" onclick="toggleCellCheckbox(event, this)"><input type="checkbox" class="meal-di" ${diChecked ? "checked" : ""} /></td>
+                  <td class="align-top pt-2">${formatDateFr(d)}</td>
+                  <td class="meal-cell">${renderMealSlotControl(d, "lunch", "Inclus", entry, attendees)}</td>
+                  <td class="meal-cell">${renderMealSlotControl(d, "dinner", "Inclus", entry, attendees)}</td>
                 </tr>
               `;
             }).join("")}
           </tbody>
         </table>
       `;
+
+      box.querySelectorAll(".meal-slot-master").forEach(cb => {
+        cb.indeterminate = cb.dataset.indeterminate === "1";
+      });
     }
 
-    function toggleCellCheckbox(event, cell) {
-      if (event.target.tagName === "INPUT") return;
-      const cb = cell.querySelector("input[type='checkbox']");
-      if (cb) cb.checked = !cb.checked;
+    function refreshMealsGrid(existingMeals = null, savedDetails = null) {
+      const house = getSelectedHouse();
+      const box = document.getElementById("meals-box");
+      if (!house || !house.has_meals) { box.innerHTML = ""; return; }
+      const dates = getDatesBetween(
+        document.getElementById("start-date").value,
+        document.getElementById("end-date").value
+      );
+      if (!dates.length) {
+        box.innerHTML = "<p class='text-muted text-[0.88rem]'>Choisissez une date d'arrivée et de départ pour sélectionner les repas.</p>";
+        return;
+      }
+
+      syncMealSelectionState(dates, existingMeals, savedDetails);
+      renderMealsTable(dates);
     }
 
     function formatDateFr(isoDate) {
@@ -916,7 +1156,8 @@
         cb.checked = selectedRoomIds.has(cb.value);
       });
 
-      refreshMealsGrid(stay.stay_meals || []);
+      mealSelectionState.clear();
+      refreshMealsGrid(stay.stay_meals || [], getMealDetailsForStay(stay.id));
       switchTab("calendar");
       toggleReservationForm(true);
       document.getElementById("stay-form-card").scrollIntoView({ behavior: "smooth" });
@@ -924,6 +1165,7 @@
 
     function cancelEditStay(resetUi = true) {
       editingStayId = null;
+      mealSelectionState.clear();
       document.getElementById("stay-form-title").textContent = "Nouvelle réservation";
       document.getElementById("stay-submit-btn").textContent = "Enregistrer le séjour";
       if (resetUi) {
@@ -958,7 +1200,6 @@
         return showMsg("Sélectionne au moins une chambre pour ce séjour.", true);
       }
 
-      const attendeesCount = selectedAttendees.length || 1;
       let stayId = editingStayId;
 
       if (editingStayId) {
@@ -1011,12 +1252,21 @@
       }
 
       if (house.has_meals) {
-        const mealRows = [...document.querySelectorAll("#meals-box tbody tr")].map(tr => ({
-          stay_id: stayId,
-          meal_date: toPureIsoDate(tr.dataset.mealDate),
-          lunch_count: tr.querySelector(".meal-lu").checked ? attendeesCount : 0,
-          dinner_count: tr.querySelector(".meal-di").checked ? attendeesCount : 0
-        }));
+        const dates = getDatesBetween(start_date, end_date);
+        const detailsByDate = {};
+        const mealRows = dates.map(mealDateIso => {
+          const entry = mealSelectionState.get(mealDateIso);
+          const lunchIds = entry ? [...entry.lunch] : selectedAttendees.map(el => el.value);
+          const dinnerIds = entry ? [...entry.dinner] : selectedAttendees.map(el => el.value);
+          detailsByDate[mealDateIso] = { lunchIds, dinnerIds };
+          return {
+            stay_id: stayId,
+            meal_date: toPureIsoDate(mealDateIso),
+            lunch_count: lunchIds.length,
+            dinner_count: dinnerIds.length
+          };
+        });
+        saveMealDetailsForStay(stayId, detailsByDate);
         if (mealRows.length) {
           await sb.from("stay_meals").insert(mealRows);
         }
@@ -1065,8 +1315,8 @@
         .sort((a, b) => a.meal_date.localeCompare(b.meal_date))
         .map(m => {
           const labels = [];
-          if (m.lunch_count > 0) labels.push("Déj");
-          if (m.dinner_count > 0) labels.push("Dîn");
+          if (m.lunch_count > 0) labels.push(`Déj (${m.lunch_count})`);
+          if (m.dinner_count > 0) labels.push(`Dîn (${m.dinner_count})`);
           return labels.length ? `${formatDateFr(m.meal_date)} (${labels.join(", ")})` : "";
         })
         .filter(Boolean)
@@ -1149,8 +1399,8 @@
         .sort((a, b) => a.meal_date.localeCompare(b.meal_date))
         .map(m => {
           const labels = [];
-          if (m.lunch_count > 0) labels.push("Déjeuner");
-          if (m.dinner_count > 0) labels.push("Dîner");
+          if (m.lunch_count > 0) labels.push(`Déjeuner (${m.lunch_count})`);
+          if (m.dinner_count > 0) labels.push(`Dîner (${m.dinner_count})`);
           return `<li>${escapeHtml(formatDateFr(m.meal_date))} : ${escapeHtml(labels.length ? labels.join(" & ") : "Aucun repas")}</li>`;
         })
         .join("");
@@ -1390,6 +1640,41 @@
       `).join("");
     }
 
+    function renderCountsBarHtml(counts) {
+      return `
+        <div class="flex flex-wrap gap-2 mb-3.5 text-[0.86rem] text-violet-strong">
+          <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Adultes : ${counts.adult}</span>
+          <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Enfants : ${counts.child}</span>
+          <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Bébés : ${counts.baby}</span>
+        </div>
+      `;
+    }
+
+    function resolveMealParticipantsForStay(stay, mealRow, slot, householdName) {
+      const attendees = stay.stay_attendees || [];
+      const basePeople = attendees.length
+        ? attendees.map(a => ({
+            id: a.household_member_id || a.id || a.attendee_name,
+            name: a.attendee_name,
+            type: a.member_type || "adult"
+          }))
+        : [{ id: `acct-${householdName}`, name: householdName, type: "adult" }];
+
+      const countVal = slot === "lunch" ? (mealRow?.lunch_count || 0) : (mealRow?.dinner_count || 0);
+      if (!mealRow || countVal <= 0) return [];
+
+      const savedDetails = getMealDetailsForStay(stay.id);
+      const dayDetail = savedDetails?.[selectedPlanningDate];
+      const savedIds = slot === "lunch" ? dayDetail?.lunchIds : dayDetail?.dinnerIds;
+
+      if (Array.isArray(savedIds)) {
+        const idSet = new Set(savedIds);
+        return basePeople.filter(p => idSet.has(p.id));
+      }
+
+      return basePeople;
+    }
+
     function renderPlanningDayPopover() {
       const backdrop = document.getElementById("planning-day-backdrop");
       const pop = document.getElementById("planning-day-popover");
@@ -1402,9 +1687,9 @@
       const house = getSelectedHouse();
       const dayStays = houseStays.filter(s => s.start_date <= selectedPlanningDate && s.end_date >= selectedPlanningDate);
 
-      let adultCount = 0;
-      let childCount = 0;
-      let babyCount = 0;
+      const presenceCounts = { adult: 0, child: 0, baby: 0 };
+      const lunchCounts = { adult: 0, child: 0, baby: 0 };
+      const dinnerCounts = { adult: 0, child: 0, baby: 0 };
 
       const presenceByHousehold = new Map();
       const lunchByHousehold = new Map();
@@ -1420,6 +1705,12 @@
         }
       }
 
+      function addTypeCount(countsObj, type) {
+        if (type === "child") countsObj.child += 1;
+        else if (type === "baby") countsObj.baby += 1;
+        else countsObj.adult += 1;
+      }
+
       dayStays.forEach(s => {
         const householdName = s.profiles?.account_name || "Compte";
         const attendees = s.stay_attendees || [];
@@ -1430,42 +1721,37 @@
 
         if (attendees.length) {
           attendees.forEach(a => {
-            if (a.member_type === "child") childCount += 1;
-            else if (a.member_type === "baby") babyCount += 1;
-            else adultCount += 1;
-
+            addTypeCount(presenceCounts, a.member_type);
             if (a.attendee_name) {
               addMemberToMap(presenceByHousehold, householdName, a.attendee_name);
             }
           });
         } else {
-          adultCount += 1;
+          addTypeCount(presenceCounts, "adult");
           addMemberToMap(presenceByHousehold, householdName, householdName);
         }
 
         if (house?.has_meals) {
           const mealRow = (s.stay_meals || []).find(m => toPureIsoDate(m.meal_date) === selectedPlanningDate);
-          const namesForMeals = attendees.length
-            ? attendees.map(a => a.attendee_name).filter(Boolean)
-            : [householdName];
 
-          if (mealRow && mealRow.lunch_count > 0) {
-            namesForMeals.forEach(n => addMemberToMap(lunchByHousehold, householdName, n));
-          }
-          if (mealRow && mealRow.dinner_count > 0) {
-            namesForMeals.forEach(n => addMemberToMap(dinnerByHousehold, householdName, n));
-          }
+          const lunchPeople = resolveMealParticipantsForStay(s, mealRow, "lunch", householdName);
+          lunchPeople.forEach(p => {
+            addTypeCount(lunchCounts, p.type);
+            if (p.name) addMemberToMap(lunchByHousehold, householdName, p.name);
+          });
+
+          const dinnerPeople = resolveMealParticipantsForStay(s, mealRow, "dinner", householdName);
+          dinnerPeople.forEach(p => {
+            addTypeCount(dinnerCounts, p.type);
+            if (p.name) addMemberToMap(dinnerByHousehold, householdName, p.name);
+          });
         }
       });
 
       const presenceSectionHtml = `
         <div class="bg-subtle border border-border-main border-l-4 border-l-violet-accent rounded-[10px] px-4.25 py-3.75">
           <div class="font-display font-bold text-[0.96rem] uppercase tracking-[0.04em] mb-2.5 text-violet-300">Présences</div>
-          <div class="flex flex-wrap gap-2 mb-3.5 text-[0.86rem] text-violet-strong">
-            <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Adultes : ${adultCount}</span>
-            <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Enfants : ${childCount}</span>
-            <span class="bg-elevated border border-border-main rounded-full px-2.75 py-1 font-bold">Bébés : ${babyCount}</span>
-          </div>
+          ${renderCountsBarHtml(presenceCounts)}
           ${renderHouseholdRecapGroups(presenceByHousehold, "Aucune personne")}
         </div>
       `;
@@ -1477,10 +1763,12 @@
             <div class="font-display font-bold text-[0.96rem] uppercase tracking-[0.04em] mb-2.5 text-teal-300">Repas</div>
             <div class="mt-0! pt-0! border-t-0!">
               <div class="font-bold text-[0.9rem] text-violet-strong mb-2">Déjeuner</div>
+              ${renderCountsBarHtml(lunchCounts)}
               ${renderHouseholdRecapGroups(lunchByHousehold, "Aucun participant")}
             </div>
             <div class="mt-3 pt-2.5 border-t border-border-main/55">
               <div class="font-bold text-[0.9rem] text-violet-strong mb-2">Dîner</div>
+              ${renderCountsBarHtml(dinnerCounts)}
               ${renderHouseholdRecapGroups(dinnerByHousehold, "Aucun participant")}
             </div>
           </div>
