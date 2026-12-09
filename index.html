@@ -410,8 +410,6 @@
     let selectedPlanningDate = null;
     let feedbackTimer = null;
 
-    // État local de sélection par repas dans le formulaire :
-    // mealSelectionState[dateIso] = { lunch: Set(ids), dinner: Set(ids), openLunch: bool, openDinner: bool }
     let mealSelectionState = new Map();
 
     const ZONE_STYLES = [
@@ -874,7 +872,6 @@
         let dinnerSet;
 
         if (prev) {
-          // Conserver les personnes déjà choisies qui sont toujours présentes, et ajouter les nouveaux présents si le repas était actif
           lunchSet = new Set([...prev.lunch].filter(id => attendeeIdSet.has(id)));
           dinnerSet = new Set([...prev.dinner].filter(id => attendeeIdSet.has(id)));
         } else if (detailForDay) {
@@ -884,7 +881,6 @@
           lunchSet = new Set(savedMeal.lunch_count > 0 ? attendeeIds : []);
           dinnerSet = new Set(savedMeal.dinner_count > 0 ? attendeeIds : []);
         } else {
-          // Par défaut : tous les repas cochés pour tous les membres présents sélectionnés
           lunchSet = new Set(attendeeIds);
           dinnerSet = new Set(attendeeIds);
         }
@@ -988,7 +984,7 @@
       ));
     }
 
-    function renderMealSlotControl(dateIso, slot, label, entry, attendees) {
+    function renderMealSlotControl(dateIso, slot, entry, attendees) {
       const selectedSet = entry[slot];
       const isOpen = slot === "lunch" ? entry.openLunch : entry.openDinner;
       const totalPresent = attendees.length;
@@ -1011,22 +1007,21 @@
       return `
         <div class="flex flex-col items-center gap-1.5">
           <div class="flex items-center justify-center gap-2 flex-wrap">
-            <label class="inline-flex items-center mb-0! cursor-pointer font-semibold text-[0.84rem] text-main" onclick="toggleMealMaster(event, '${dateIso}', '${slot}')">
+            <label class="inline-flex items-center mb-0! mr-0! cursor-pointer" onclick="toggleMealMaster(event, '${dateIso}', '${slot}')">
               <input
                 type="checkbox"
-                class="meal-slot-master"
+                class="meal-slot-master mr-0!"
                 data-indeterminate="${indeterminateMaster ? "1" : "0"}"
                 ${checkedMaster ? "checked" : ""}
                 onchange="onMealMasterCheckboxChange('${dateIso}', '${slot}', this.checked)"
               />
-              <span>${label}</span>
             </label>
             <button
               type="button"
-              class="btn-secondary btn-small py-0.5! px-2! text-[0.75rem]!"
+              class="btn-secondary btn-small py-0.5! px-2.5! text-[0.75rem]! rounded-full!"
               onclick="toggleMealDetailPanel(event, '${dateIso}', '${slot}')"
             >
-              Détail (${count}/${totalPresent}) ${isOpen ? "▴" : "▾"}
+              Détail ${isOpen ? "▴" : "▾"}
             </button>
           </div>
           ${isOpen ? `
@@ -1067,8 +1062,8 @@
               return `
                 <tr data-meal-date="${d}">
                   <td class="align-top pt-2">${formatDateFr(d)}</td>
-                  <td class="meal-cell">${renderMealSlotControl(d, "lunch", "Inclus", entry, attendees)}</td>
-                  <td class="meal-cell">${renderMealSlotControl(d, "dinner", "Inclus", entry, attendees)}</td>
+                  <td class="meal-cell">${renderMealSlotControl(d, "lunch", entry, attendees)}</td>
+                  <td class="meal-cell">${renderMealSlotControl(d, "dinner", entry, attendees)}</td>
                 </tr>
               `;
             }).join("")}
