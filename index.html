@@ -239,7 +239,7 @@
         <button id="tab-household" class="tab-btn btn-secondary" onclick="switchTab('household')">Mon foyer</button>
       </div>
 
-      <!-- Sélecteur de maison pour Planning et Réservation -->
+      <!-- Sélecteur de maison (uniquement pour Planning) -->
       <div id="house-bar" class="card-box card-turquoise">
         <label for="house-select">Maison</label>
         <select id="house-select" onchange="onHouseChange()"></select>
@@ -265,12 +265,26 @@
       <section id="view-calendar" class="card-box card-turquoise hidden">
         <div class="flex justify-between items-center gap-2 flex-wrap">
           <h2 class="m-0">Réservation</h2>
-          <button type="button" id="open-reservation-btn" class="btn-primary" onclick="toggleReservationForm(true)">Nouvelle réservation</button>
+          <button type="button" id="open-reservation-btn" class="btn-primary" onclick="startNewReservationFlow()">Nouvelle réservation</button>
         </div>
 
+        <!-- Étape 1 : Choix de la maison -->
+        <div id="reservation-house-step" class="hidden mt-4 pt-3.5 border-t border-border-main">
+          <div class="flex justify-between items-center gap-2 flex-wrap mb-3">
+            <h3 class="m-0 text-[1rem] text-violet-strong">Choisissez la maison pour votre séjour</h3>
+            <button type="button" class="btn-secondary btn-small" onclick="cancelEditStay()">Fermer</button>
+          </div>
+          <div id="reservation-house-choices" class="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3"></div>
+        </div>
+
+        <!-- Étape 2 : Formulaire de réservation -->
         <div id="stay-form-card" class="hidden mt-4 pt-3.5 border-t border-border-main">
           <div class="flex justify-between items-center gap-2 flex-wrap">
-            <h3 id="stay-form-title" class="m-0 text-[1rem] text-violet-strong">Nouvelle réservation</h3>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 id="stay-form-title" class="m-0 text-[1rem] text-violet-strong">Nouvelle réservation</h3>
+              <span id="reservation-selected-house-badge" class="badge-pill"></span>
+              <button type="button" id="change-reservation-house-btn" class="btn-secondary btn-small py-0.5! px-2! text-[0.76rem]!" onclick="backToHouseChoiceStep()">Changer de maison</button>
+            </div>
             <button type="button" class="btn-secondary btn-small" onclick="cancelEditStay()">Fermer</button>
           </div>
           <form id="stay-form" novalidate onsubmit="saveStay(event)" class="mt-3">
@@ -314,9 +328,6 @@
       <!-- Onglet 3 : Mes séjours (classés par maison) -->
       <section id="view-stays" class="card-box card-violet hidden">
         <h2>Mes séjours</h2>
-        <p class="text-muted text-[0.85rem] -mt-1.5">
-          Vos séjours classés par maison. Cliquez sur l'un de vos séjours pour le modifier.
-        </p>
         <div id="stays-list"></div>
       </section>
 
@@ -385,7 +396,6 @@
     const SUPABASE_URL = "https://ddbiyxpzhmhigcretuxf.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_NbGyr5mp4Vj2lhWKCnHgEw_hrFaDpY8";
 
-    const STORAGE_TAB_KEY = "on_est_complet_active_tab";
     const STORAGE_MEAL_DETAILS_KEY = "on_est_complet_stay_meal_details";
     const PARIS_TZ = "Europe/Paris";
 
@@ -405,6 +415,7 @@
     let allStays = [];
     let houseStays = [];
     let editingStayId = null;
+    let reservationHouseId = null;
     let planningMonthOffset = 0;
     let planningMonthsCount = 6;
     let selectedPlanningDate = null;
@@ -614,11 +625,51 @@
     }
 
     const VALID_TABS = ["planning", "calendar", "stays", "household"];
+    const TAB_TO_URL_SLUG = {
+      planning: "planning",
+      calendar: "reservation",
+      stays: "mes-sejours",
+      household: "mon-foyer"
+    };
+    const URL_SLUG_TO_TAB = {
+      planning: "planning",
+      reservation: "calendar",
+      calendar: "calendar",
+      "mes-sejours": "stays",
+      stays: "stays",
+      "mon-foyer": "household",
+      household: "household"
+    };
 
-    function switchTab(tab, persist = true) {
+    function getTabFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = (params.get("tab") || "").toLowerCase().trim();
+        return URL_SLUG_TO_TAB[raw] || "planning";
+      } catch (_e) {
+        return "planning";
+      }
+    }
+
+    function updateUrlForTab(tab, historyMode = "push") {
+      try {
+        const slug = TAB_TO_URL_SLUG[tab] || "planning";
+        const url = new URL(window.location.href);
+        const currentParam = url.searchParams.get("tab");
+        url.searchParams.set("tab", slug);
+        if (historyMode === "replace" || currentParam === slug) {
+          window.history.replaceState({ tab }, "", url.toString());
+        } else if (historyMode === "push") {
+          window.history.pushState({ tab }, "", url.toString());
+        }
+      } catch (_e) {}
+    }
+
+    function switchTab(tab, historyMode = "push") {
       const targetTab = VALID_TABS.includes(tab) ? tab : "planning";
-      if (persist) {
-        try { window.localStorage.setItem(STORAGE_TAB_KEY, targetTab); } catch (_e) {}
+
+      if (historyMode !== "none") {
+        updateUrlForTab(targetTab, historyMode);
       }
 
       if (targetTab !== "planning") {
@@ -629,13 +680,19 @@
       document.getElementById("view-calendar").classList.toggle("hidden", targetTab !== "calendar");
       document.getElementById("view-stays").classList.toggle("hidden", targetTab !== "stays");
       document.getElementById("view-household").classList.toggle("hidden", targetTab !== "household");
-      document.getElementById("house-bar").classList.toggle("hidden", targetTab !== "planning" && targetTab !== "calendar");
+      document.getElementById("house-bar").classList.toggle("hidden", targetTab !== "planning");
 
       VALID_TABS.forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         btn.classList.toggle("active", t === targetTab);
       });
     }
+
+    window.addEventListener("popstate", () => {
+      if (!currentUser) return;
+      const tabFromUrl = getTabFromUrl();
+      switchTab(tabFromUrl, "none");
+    });
 
     async function initApp(user) {
       if (currentUser?.id === user.id && houses.length > 0) return;
@@ -671,11 +728,8 @@
         select.value = previousHouse;
       }
 
-      let savedTab = "planning";
-      try {
-        savedTab = window.localStorage.getItem(STORAGE_TAB_KEY) || "planning";
-      } catch (_e) {}
-      switchTab(savedTab, false);
+      const initialTab = getTabFromUrl();
+      switchTab(initialTab, "replace");
 
       renderHousehold();
       renderAttendeesBox();
@@ -765,21 +819,83 @@
       }).join("");
     }
 
-    function getSelectedHouse() {
+    function getSelectedPlanningHouse() {
       const id = document.getElementById("house-select").value;
       return houses.find(h => h.id === id) || null;
     }
 
+    function getReservationHouse() {
+      return houses.find(h => h.id === reservationHouseId) || null;
+    }
+
     async function onHouseChange() {
-      const house = getSelectedHouse();
+      const house = getSelectedPlanningHouse();
       if (!house) return;
       closeDayPopover();
-      if (editingStayId) cancelEditStay(false);
+      await loadAllStays();
+    }
+
+    function renderReservationHouseChoices() {
+      const container = document.getElementById("reservation-house-choices");
+      if (!houses.length) {
+        container.innerHTML = "<p class='text-muted text-[0.9rem]'>Aucune maison disponible.</p>";
+        return;
+      }
+      container.innerHTML = houses.map((house, idx) => {
+        const accentClass = idx === 0
+          ? "border-l-4 border-l-turquoise hover:border-turquoise"
+          : "border-l-4 border-l-[#9f7aea] hover:border-[#9f7aea]";
+        const tagText = house.has_meals ? "Avec gestion des repas" : "Sans gestion des repas";
+        return `
+          <button
+            type="button"
+            class="text-left bg-elevated border border-border-main ${accentClass} rounded-[10px] p-4 cursor-pointer transition duration-150 hover:bg-[#3a3357] flex flex-col gap-1.5"
+            onclick="selectHouseForReservation('${house.id}')"
+          >
+            <div class="font-display font-bold text-[1.05rem] text-violet-strong">${escapeHtml(house.name)}</div>
+            <div class="text-[0.82rem] text-muted">${escapeHtml(tagText)}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function startNewReservationFlow() {
+      editingStayId = null;
+      reservationHouseId = null;
+      mealSelectionState.clear();
+      document.getElementById("stay-form").reset();
+      renderAttendeesBox();
+      renderReservationHouseChoices();
+
+      document.getElementById("open-reservation-btn").classList.add("hidden");
+      document.getElementById("stay-form-card").classList.add("hidden");
+      document.getElementById("reservation-house-step").classList.remove("hidden");
+    }
+
+    function backToHouseChoiceStep() {
+      if (editingStayId) return;
+      renderReservationHouseChoices();
+      document.getElementById("stay-form-card").classList.add("hidden");
+      document.getElementById("reservation-house-step").classList.remove("hidden");
+    }
+
+    function selectHouseForReservation(houseId) {
+      const house = houses.find(h => h.id === houseId);
+      if (!house) return;
+      reservationHouseId = house.id;
+
+      document.getElementById("stay-form-title").textContent = "Nouvelle réservation";
+      document.getElementById("stay-submit-btn").textContent = "Enregistrer le séjour";
+      document.getElementById("reservation-selected-house-badge").textContent = house.name;
+      document.getElementById("change-reservation-house-btn").classList.remove("hidden");
+
       document.getElementById("meals-section").classList.toggle("hidden", !house.has_meals);
       renderRoomsBox(house.id);
       mealSelectionState.clear();
       refreshMealsGrid();
-      await loadAllStays();
+
+      document.getElementById("reservation-house-step").classList.add("hidden");
+      document.getElementById("stay-form-card").classList.remove("hidden");
     }
 
     function formatBedDescription(r) {
@@ -897,7 +1013,7 @@
     }
 
     function onAttendeesSelectionChange() {
-      const house = getSelectedHouse();
+      const house = getReservationHouse();
       if (!house || !house.has_meals) return;
       const dates = getDatesBetween(
         document.getElementById("start-date").value,
@@ -1077,7 +1193,7 @@
     }
 
     function refreshMealsGrid(existingMeals = null, savedDetails = null) {
-      const house = getSelectedHouse();
+      const house = getReservationHouse();
       const box = document.getElementById("meals-box");
       if (!house || !house.has_meals) { box.innerHTML = ""; return; }
       const dates = getDatesBetween(
@@ -1110,34 +1226,23 @@
       return `${weekday} ${d} ${monthShort}`;
     }
 
-    function toggleReservationForm(show) {
-      const formCard = document.getElementById("stay-form-card");
-      const openBtn = document.getElementById("open-reservation-btn");
-      if (show) {
-        formCard.classList.remove("hidden");
-        openBtn.classList.add("hidden");
-      } else {
-        formCard.classList.add("hidden");
-        openBtn.classList.remove("hidden");
-      }
-    }
-
     function startEditStay(stayId) {
       const stay = allStays.find(s => s.id === stayId);
       if (!stay || stay.profile_id !== currentUser.id) return;
 
-      if (stay.house_id && stay.house_id !== document.getElementById("house-select").value) {
-        document.getElementById("house-select").value = stay.house_id;
-        const house = getSelectedHouse();
-        if (house) {
-          document.getElementById("meals-section").classList.toggle("hidden", !house.has_meals);
-          renderRoomsBox(house.id);
-        }
-      }
+      const house = houses.find(h => h.id === stay.house_id);
+      if (!house) return;
 
       editingStayId = stay.id;
+      reservationHouseId = house.id;
+
       document.getElementById("stay-form-title").textContent = "Modifier le séjour";
       document.getElementById("stay-submit-btn").textContent = "Enregistrer les modifications";
+      document.getElementById("reservation-selected-house-badge").textContent = house.name;
+      document.getElementById("change-reservation-house-btn").classList.add("hidden");
+
+      document.getElementById("meals-section").classList.toggle("hidden", !house.has_meals);
+      renderRoomsBox(house.id);
 
       document.getElementById("start-date").value = toPureIsoDate(stay.start_date);
       document.getElementById("end-date").value = toPureIsoDate(stay.end_date);
@@ -1153,27 +1258,36 @@
 
       mealSelectionState.clear();
       refreshMealsGrid(stay.stay_meals || [], getMealDetailsForStay(stay.id));
-      switchTab("calendar");
-      toggleReservationForm(true);
+
+      switchTab("calendar", "push");
+      document.getElementById("open-reservation-btn").classList.add("hidden");
+      document.getElementById("reservation-house-step").classList.add("hidden");
+      document.getElementById("stay-form-card").classList.remove("hidden");
       document.getElementById("stay-form-card").scrollIntoView({ behavior: "smooth" });
     }
 
     function cancelEditStay(resetUi = true) {
       editingStayId = null;
+      reservationHouseId = null;
       mealSelectionState.clear();
       document.getElementById("stay-form-title").textContent = "Nouvelle réservation";
       document.getElementById("stay-submit-btn").textContent = "Enregistrer le séjour";
       if (resetUi) {
         document.getElementById("stay-form").reset();
         renderAttendeesBox();
-        refreshMealsGrid();
+        document.getElementById("meals-box").innerHTML = "";
       }
-      toggleReservationForm(false);
+      document.getElementById("reservation-house-step").classList.add("hidden");
+      document.getElementById("stay-form-card").classList.add("hidden");
+      document.getElementById("open-reservation-btn").classList.remove("hidden");
     }
 
     async function saveStay(e) {
       e.preventDefault();
-      const house = getSelectedHouse();
+      const house = getReservationHouse();
+      if (!house) {
+        return showMsg("Merci de choisir une maison.", true);
+      }
       const start_date = toPureIsoDate(document.getElementById("start-date").value);
       const end_date = toPureIsoDate(document.getElementById("end-date").value);
       const notes = document.getElementById("stay-notes").value.trim() || null;
@@ -1679,7 +1793,7 @@
         return;
       }
 
-      const house = getSelectedHouse();
+      const house = getSelectedPlanningHouse();
       const dayStays = houseStays.filter(s => s.start_date <= selectedPlanningDate && s.end_date >= selectedPlanningDate);
 
       const presenceCounts = { adult: 0, child: 0, baby: 0 };
